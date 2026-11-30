@@ -1,248 +1,1263 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html data-page="homepage" data-layout="basic" class="layout--basic page--homepage theme--light hasjs" lang="zh" data-app="Hydro"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AoPur的贪吃蛇游戏</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="X-UA-Compatible" content="chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="https://io.codehero.store/apple-touch-icon-180x180.png">
+  <link rel="icon" type="image/png" href="https://io.codehero.store/favicon-32x32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="https://io.codehero.store/android-chrome-192x192.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://io.codehero.store/favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="https://io.codehero.store/favicon-16x16.png" sizes="16x16">
+  <link rel="canonical" href="http://io.codehero.store/">  <meta name="theme-color" content="#56758f">
+    <meta property="og:site_name" content="CodeHero">
+  <meta property="og:url" content="http://io.codehero.store/">
+  <meta property="og:image" content="https://io.codehero.store/favicon-96x96.png">
+      <meta property="og:title" content="首页 - CodeHero">
+    <title>首页 - CodeHero</title>
   <style>
     body {
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
-      background: #111827;
-      color: white;
-      font-family: system-ui, sans-serif;
+      --font-family: "Microsoft Yahei", "Open Sans", "Seravek", "Segoe UI", "Verdana", "PingFang SC", "Hiragino Sans GB", "Lantinghei SC", "Microsoft Yahei", "WenQuanYi Micro Hei", "sans";
+      --code-font-family: "Consolas", "monaco", "Source Code Pro", "Consolas", "Lucida Console", "monospace";
+      --font-ligatures: none !important;
     }
-
-    .game {
-      width: min(400px, 92vw);
-      text-align: center;
-    }
-
-    .info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 18px;
-    }
-
-    .board {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: #1f2937;
-      border: 3px solid #22c55e;
-      box-sizing: border-box;
-    }
-
-    .start-screen {
-      position: absolute;
-      inset: 3px;
-      display: grid;
-      place-content: center;
-      gap: 12px;
-      padding: 20px;
-      background: rgb(0 0 0 / 75%);
-      cursor: pointer;
-    }
-
-    .start-screen h1 {
-      margin: 0;
-      color: #86efac;
-      font-size: 26px;
-    }
-
-    .start-screen p {
-      margin: 0;
-    }
-
-    button {
-      padding: 8px 14px;
-      border: 0;
-      border-radius: 6px;
-      background: #22c55e;
-      color: #052e16;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <main class="game">
-    <div class="info">
-      <span>得分：<strong id="score">0</strong></span>
-      <button id="restart">重新开始</button>
+          #panel { display: flex; flex-direction: column; }
+      </style>
+      <link rel="stylesheet" media="all" href="https://io.codehero.store/theme-4.58.0-beta.10.css">
+        <script>
+      var _htmlNode = document.documentElement;
+      _htmlNode.className = _htmlNode.className.replace(' nojs', ' hasjs');
+      window.UiContext = '{"cdn_prefix":"https://io.codehero.store/","url_prefix":"/","ws_prefix":"/","hydroacFeatures":[],"blspHost":"wss://ws.hydrooj.com","constantVersion":"848b99ed","domainId":"system","domain":{"_id":"system","lower":"system","owner":1,"name":"CodeHero \u4EE3\u7801\u5C0F\u82F1\u96C4\u5C11\u513F\u7F16\u7A0B","bulletin":"","roles":{"root":"-1","teacher":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831654679899644701374911221","guest":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653804978457923079374816","default":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653953215116504425562753","Teacher Admin":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831654984417156964075411445","Teacher group":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831654975048112830681158645","student_Admin":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653953214553554472141441","teacher_group":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831654975048112830681158645","student_out":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653953214549156516528769","\u8BA8\u8BBA\u9ED1\u540D\u5355":"10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653953214551808256180865"},"avatar":"282735657","langs":"","share":"*"},"SWConfig":{"preload":"","hosts":["http://io.codehero.store","https://io.codehero.store","http://io.codehero.store/","https://io.codehero.store/"],"assets":[],"domains":[]}}';
+      window.UserContext = '{"_id":5963,"mail":"lgliyuchen@ioer.com","uname":"lgliyuchen","hashType":"hydro","priv":65540,"regat":"2025-10-13T11:11:05.028Z","loginat":"2026-11-30T12:03:45.155Z","perm":"BigInt::10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831653953214553554472141441","role":"student_Admin","scope":"BigInt::-1","tfa":false,"authn":false,"group":["5963"],"domains":[],"viewLang":"zh","timeZone":"Asia/Shanghai","codeLang":"cc.std14","codeTemplate":"#include<bits/stdc++.h>\\r\\nusing namespace std;\\r\\nint main(){\\r\\n    \\r\\n    return 0;\\r\\n}","avatar":"url:/file/5963/.avatar.jpg","qq":"awa","gender":"2","bio":"**\u6211\u662F\u849F\u84BB\u7684\u5C0F\u84DD\u8C46awa**\\r\\n\\r\\n**[me\u7684\u7F51\u9875](https://aopur.github.io/chat-web/)**","school":"\u6E05\u534E\u5927\u5B66","studentId":"","backgroundImage":"https://io.codehero.store/file/7061/zJZjMG2GqmGe624JUr6lH.png","unreadMsg":0,"pinnedDomains":[],"rounded":false,"skipAnimate":false,"showTimeAgo":false,"fontFamily":"Microsoft Yahei","codeFontFamily":"Consolas","theme":"light","preferredEditorType":"sv","showInvisibleChar":false,"formatCode":true,"displayName":"AoPur","rpInfo":{"problem":266.8310023590263,"contest":1},"nAccept":583,"nSubmit":660,"rp":267.8310023590263,"rank":297,"level":8,"join":true,"avatarUrl":"/file/5963/.avatar.jpg"}';
+    </script>
+      <link rel="stylesheet" type="text/css" href="https://io.codehero.store/theme.css?617e7c"><style>@font-face{font-family:swiper-icons;src:url(data:application/font-woff;charset=utf-8;base64,\ d09GRgABAAAAAAZgABAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGRlRNAAAGRAAAABoAAAAci6qHkUdERUYAAAWgAAAAIwAAACQAYABXR1BPUwAABhQAAAAuAAAANuAY7+xHU1VCAAAFxAAAAFAAAABm2fPczU9TLzIAAAHcAAAASgAAAGBP9V5RY21hcAAAAkQAAACIAAABYt6F0cBjdnQgAAACzAAAAAQAAAAEABEBRGdhc3AAAAWYAAAACAAAAAj//wADZ2x5ZgAAAywAAADMAAAD2MHtryVoZWFkAAABbAAAADAAAAA2E2+eoWhoZWEAAAGcAAAAHwAAACQC9gDzaG10eAAAAigAAAAZAAAArgJkABFsb2NhAAAC0AAAAFoAAABaFQAUGG1heHAAAAG8AAAAHwAAACAAcABAbmFtZQAAA/gAAAE5AAACXvFdBwlwb3N0AAAFNAAAAGIAAACE5s74hXjaY2BkYGAAYpf5Hu/j+W2+MnAzMYDAzaX6QjD6/4//Bxj5GA8AuRwMYGkAPywL13jaY2BkYGA88P8Agx4j+/8fQDYfA1AEBWgDAIB2BOoAeNpjYGRgYNBh4GdgYgABEMnIABJzYNADCQAACWgAsQB42mNgYfzCOIGBlYGB0YcxjYGBwR1Kf2WQZGhhYGBiYGVmgAFGBiQQkOaawtDAoMBQxXjg/wEGPcYDDA4wNUA2CCgwsAAAO4EL6gAAeNpj2M0gyAACqxgGNWBkZ2D4/wMA+xkDdgAAAHjaY2BgYGaAYBkGRgYQiAHyGMF8FgYHIM3DwMHABGQrMOgyWDLEM1T9/w8UBfEMgLzE////P/5//f/V/xv+r4eaAAeMbAxwIUYmIMHEgKYAYjUcsDAwsLKxc3BycfPw8jEQA/gZBASFhEVExcQlJKWkZWTl5BUUlZRVVNXUNTQZBgMAAMR+E+gAEQFEAAAAKgAqACoANAA+AEgAUgBcAGYAcAB6AIQAjgCYAKIArAC2AMAAygDUAN4A6ADyAPwBBgEQARoBJAEuATgBQgFMAVYBYAFqAXQBfgGIAZIBnAGmAbIBzgHsAAB42u2NMQ6CUAyGW568x9AneYYgm4MJbhKFaExIOAVX8ApewSt4Bic4AfeAid3VOBixDxfPYEza5O+Xfi04YADggiUIULCuEJK8VhO4bSvpdnktHI5QCYtdi2sl8ZnXaHlqUrNKzdKcT8cjlq+rwZSvIVczNiezsfnP/uznmfPFBNODM2K7MTQ45YEAZqGP81AmGGcF3iPqOop0r1SPTaTbVkfUe4HXj97wYE+yNwWYxwWu4v1ugWHgo3S1XdZEVqWM7ET0cfnLGxWfkgR42o2PvWrDMBSFj/IHLaF0zKjRgdiVMwScNRAoWUoH78Y2icB/yIY09An6AH2Bdu/UB+yxopYshQiEvnvu0dURgDt8QeC8PDw7Fpji3fEA4z/PEJ6YOB5hKh4dj3EvXhxPqH/SKUY3rJ7srZ4FZnh1PMAtPhwP6fl2PMJMPDgeQ4rY8YT6Gzao0eAEA409DuggmTnFnOcSCiEiLMgxCiTI6Cq5DZUd3Qmp10vO0LaLTd2cjN4fOumlc7lUYbSQcZFkutRG7g6JKZKy0RmdLY680CDnEJ+UMkpFFe1RN7nxdVpXrC4aTtnaurOnYercZg2YVmLN/d/gczfEimrE/fs/bOuq29Zmn8tloORaXgZgGa78yO9/cnXm2BpaGvq25Dv9S4E9+5SIc9PqupJKhYFSSl47+Qcr1mYNAAAAeNptw0cKwkAAAMDZJA8Q7OUJvkLsPfZ6zFVERPy8qHh2YER+3i/BP83vIBLLySsoKimrqKqpa2hp6+jq6RsYGhmbmJqZSy0sraxtbO3sHRydnEMU4uR6yx7JJXveP7WrDycAAAAAAAH//wACeNpjYGRgYOABYhkgZgJCZgZNBkYGLQZtIJsFLMYAAAw3ALgAeNolizEKgDAQBCchRbC2sFER0YD6qVQiBCv/H9ezGI6Z5XBAw8CBK/m5iQQVauVbXLnOrMZv2oLdKFa8Pjuru2hJzGabmOSLzNMzvutpB3N42mNgZGBg4GKQYzBhYMxJLMlj4GBgAYow/P/PAJJhLM6sSoWKfWCAAwDAjgbRAAB42mNgYGBkAIIbCZo5IPrmUn0hGA0AO8EFTQAA);font-weight:400;font-style:normal}:root{--swiper-theme-color: #007aff}:host{position:relative;display:block;margin-left:auto;margin-right:auto;z-index:1}.swiper{margin-left:auto;margin-right:auto;position:relative;overflow:hidden;list-style:none;padding:0;z-index:1;display:block}.swiper-vertical>.swiper-wrapper{flex-direction:column}.swiper-wrapper{position:relative;width:100%;height:100%;z-index:1;display:flex;transition-property:transform;transition-timing-function:var(--swiper-wrapper-transition-timing-function, initial);box-sizing:content-box}.swiper-android .swiper-slide,.swiper-ios .swiper-slide,.swiper-wrapper{transform:translateZ(0)}.swiper-horizontal{touch-action:pan-y}.swiper-vertical{touch-action:pan-x}.swiper-slide{flex-shrink:0;width:100%;height:100%;position:relative;transition-property:transform;display:block}.swiper-slide-invisible-blank{visibility:hidden}.swiper-autoheight,.swiper-autoheight .swiper-slide{height:auto}.swiper-autoheight .swiper-wrapper{align-items:flex-start;transition-property:transform,height}.swiper-backface-hidden .swiper-slide{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-3d.swiper-css-mode .swiper-wrapper{perspective:1200px}.swiper-3d .swiper-wrapper{transform-style:preserve-3d}.swiper-3d{perspective:1200px}.swiper-3d .swiper-slide,.swiper-3d .swiper-cube-shadow{transform-style:preserve-3d}.swiper-css-mode>.swiper-wrapper{overflow:auto;scrollbar-width:none;-ms-overflow-style:none}.swiper-css-mode>.swiper-wrapper::-webkit-scrollbar{display:none}.swiper-css-mode>.swiper-wrapper>.swiper-slide{scroll-snap-align:start start}.swiper-css-mode.swiper-horizontal>.swiper-wrapper{scroll-snap-type:x mandatory}.swiper-css-mode.swiper-vertical>.swiper-wrapper{scroll-snap-type:y mandatory}.swiper-css-mode.swiper-free-mode>.swiper-wrapper{scroll-snap-type:none}.swiper-css-mode.swiper-free-mode>.swiper-wrapper>.swiper-slide{scroll-snap-align:none}.swiper-css-mode.swiper-centered>.swiper-wrapper:before{content:"";flex-shrink:0;order:9999}.swiper-css-mode.swiper-centered>.swiper-wrapper>.swiper-slide{scroll-snap-align:center center;scroll-snap-stop:always}.swiper-css-mode.swiper-centered.swiper-horizontal>.swiper-wrapper>.swiper-slide:first-child{margin-inline-start:var(--swiper-centered-offset-before)}.swiper-css-mode.swiper-centered.swiper-horizontal>.swiper-wrapper:before{height:100%;min-height:1px;width:var(--swiper-centered-offset-after)}.swiper-css-mode.swiper-centered.swiper-vertical>.swiper-wrapper>.swiper-slide:first-child{margin-block-start:var(--swiper-centered-offset-before)}.swiper-css-mode.swiper-centered.swiper-vertical>.swiper-wrapper:before{width:100%;min-width:1px;height:var(--swiper-centered-offset-after)}.swiper-3d .swiper-slide-shadow,.swiper-3d .swiper-slide-shadow-left,.swiper-3d .swiper-slide-shadow-right,.swiper-3d .swiper-slide-shadow-top,.swiper-3d .swiper-slide-shadow-bottom{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10}.swiper-3d .swiper-slide-shadow{background:#00000026}.swiper-3d .swiper-slide-shadow-left{background-image:linear-gradient(to left,#00000080,#0000)}.swiper-3d .swiper-slide-shadow-right{background-image:linear-gradient(to right,#00000080,#0000)}.swiper-3d .swiper-slide-shadow-top{background-image:linear-gradient(to top,#00000080,#0000)}.swiper-3d .swiper-slide-shadow-bottom{background-image:linear-gradient(to bottom,#00000080,#0000)}.swiper-lazy-preloader{width:42px;height:42px;position:absolute;left:50%;top:50%;margin-left:-21px;margin-top:-21px;z-index:10;transform-origin:50%;box-sizing:border-box;border:4px solid var(--swiper-preloader-color, var(--swiper-theme-color));border-radius:50%;border-top-color:transparent}.swiper:not(.swiper-watch-progress) .swiper-lazy-preloader,.swiper-watch-progress .swiper-slide-visible .swiper-lazy-preloader{animation:swiper-preloader-spin 1s infinite linear}.swiper-lazy-preloader-white{--swiper-preloader-color: #fff}.swiper-lazy-preloader-black{--swiper-preloader-color: #000}@keyframes swiper-preloader-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.swiper-virtual .swiper-slide{-webkit-backface-visibility:hidden;transform:translateZ(0)}.swiper-virtual.swiper-css-mode .swiper-wrapper:after{content:"";position:absolute;left:0;top:0;pointer-events:none}.swiper-virtual.swiper-css-mode.swiper-horizontal .swiper-wrapper:after{height:1px;width:var(--swiper-virtual-size)}.swiper-virtual.swiper-css-mode.swiper-vertical .swiper-wrapper:after{width:1px;height:var(--swiper-virtual-size)}:root{--swiper-navigation-size: 44px}.swiper-button-prev,.swiper-button-next{position:absolute;top:var(--swiper-navigation-top-offset, 50%);width:calc(var(--swiper-navigation-size) / 44 * 27);height:var(--swiper-navigation-size);margin-top:calc(0px - (var(--swiper-navigation-size) / 2));z-index:10;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--swiper-navigation-color, var(--swiper-theme-color))}.swiper-button-prev.swiper-button-disabled,.swiper-button-next.swiper-button-disabled{opacity:.35;cursor:auto;pointer-events:none}.swiper-button-prev.swiper-button-hidden,.swiper-button-next.swiper-button-hidden{opacity:0;cursor:auto;pointer-events:none}.swiper-navigation-disabled .swiper-button-prev,.swiper-navigation-disabled .swiper-button-next{display:none!important}.swiper-button-prev svg,.swiper-button-next svg{width:100%;height:100%;object-fit:contain;transform-origin:center}.swiper-rtl .swiper-button-prev svg,.swiper-rtl .swiper-button-next svg{transform:rotate(180deg)}.swiper-button-prev,.swiper-rtl .swiper-button-next{left:var(--swiper-navigation-sides-offset, 10px);right:auto}.swiper-button-lock{display:none}.swiper-button-prev:after,.swiper-button-next:after{font-family:swiper-icons;font-size:var(--swiper-navigation-size);text-transform:none!important;letter-spacing:0;font-variant:initial;line-height:1}.swiper-button-prev:after,.swiper-rtl .swiper-button-next:after{content:"prev"}.swiper-button-next,.swiper-rtl .swiper-button-prev{right:var(--swiper-navigation-sides-offset, 10px);left:auto}.swiper-button-next:after,.swiper-rtl .swiper-button-prev:after{content:"next"}.swiper-pagination{position:absolute;text-align:center;transition:.3s opacity;transform:translateZ(0);z-index:10}.swiper-pagination.swiper-pagination-hidden{opacity:0}.swiper-pagination-disabled>.swiper-pagination,.swiper-pagination.swiper-pagination-disabled{display:none!important}.swiper-pagination-fraction,.swiper-pagination-custom,.swiper-horizontal>.swiper-pagination-bullets,.swiper-pagination-bullets.swiper-pagination-horizontal{bottom:var(--swiper-pagination-bottom, 8px);top:var(--swiper-pagination-top, auto);left:0;width:100%}.swiper-pagination-bullets-dynamic{overflow:hidden;font-size:0}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transform:scale(.33);position:relative}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active,.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-main{transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev-prev{transform:scale(.33)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next-next{transform:scale(.33)}.swiper-pagination-bullet{width:var(--swiper-pagination-bullet-width, var(--swiper-pagination-bullet-size, 8px));height:var(--swiper-pagination-bullet-height, var(--swiper-pagination-bullet-size, 8px));display:inline-block;border-radius:var(--swiper-pagination-bullet-border-radius, 50%);background:var(--swiper-pagination-bullet-inactive-color, #000);opacity:var(--swiper-pagination-bullet-inactive-opacity, .2)}button.swiper-pagination-bullet{border:none;margin:0;padding:0;box-shadow:none;-webkit-appearance:none;appearance:none}.swiper-pagination-clickable .swiper-pagination-bullet{cursor:pointer}.swiper-pagination-bullet:only-child{display:none!important}.swiper-pagination-bullet-active{opacity:var(--swiper-pagination-bullet-opacity, 1);background:var(--swiper-pagination-color, var(--swiper-theme-color))}.swiper-vertical>.swiper-pagination-bullets,.swiper-pagination-vertical.swiper-pagination-bullets{right:var(--swiper-pagination-right, 8px);left:var(--swiper-pagination-left, auto);top:50%;transform:translate3d(0,-50%,0)}.swiper-vertical>.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-pagination-vertical.swiper-pagination-bullets .swiper-pagination-bullet{margin:var(--swiper-pagination-bullet-vertical-gap, 6px) 0;display:block}.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{top:50%;transform:translateY(-50%);width:8px}.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{display:inline-block;transition:.2s transform,.2s top}.swiper-horizontal>.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet{margin:0 var(--swiper-pagination-bullet-horizontal-gap, 4px)}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{left:50%;transform:translate(-50%);white-space:nowrap}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s left}.swiper-horizontal.swiper-rtl>.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s right}.swiper-pagination-fraction{color:var(--swiper-pagination-fraction-color, inherit)}.swiper-pagination-progressbar{background:var(--swiper-pagination-progressbar-bg-color, rgba(0, 0, 0, .25));position:absolute}.swiper-pagination-progressbar .swiper-pagination-progressbar-fill{background:var(--swiper-pagination-color, var(--swiper-theme-color));position:absolute;left:0;top:0;width:100%;height:100%;transform:scale(0);transform-origin:left top}.swiper-rtl .swiper-pagination-progressbar .swiper-pagination-progressbar-fill{transform-origin:right top}.swiper-horizontal>.swiper-pagination-progressbar,.swiper-pagination-progressbar.swiper-pagination-horizontal,.swiper-vertical>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-vertical.swiper-pagination-progressbar-opposite{width:100%;height:var(--swiper-pagination-progressbar-size, 4px);left:0;top:0}.swiper-vertical>.swiper-pagination-progressbar,.swiper-pagination-progressbar.swiper-pagination-vertical,.swiper-horizontal>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-horizontal.swiper-pagination-progressbar-opposite{width:var(--swiper-pagination-progressbar-size, 4px);height:100%;left:0;top:0}.swiper-pagination-lock{display:none}.swiper-scrollbar{border-radius:var(--swiper-scrollbar-border-radius, 10px);position:relative;touch-action:none;background:var(--swiper-scrollbar-bg-color, rgba(0, 0, 0, .1))}.swiper-scrollbar-disabled>.swiper-scrollbar,.swiper-scrollbar.swiper-scrollbar-disabled{display:none!important}.swiper-horizontal>.swiper-scrollbar,.swiper-scrollbar.swiper-scrollbar-horizontal{position:absolute;left:var(--swiper-scrollbar-sides-offset, 1%);bottom:var(--swiper-scrollbar-bottom, 4px);top:var(--swiper-scrollbar-top, auto);z-index:50;height:var(--swiper-scrollbar-size, 4px);width:calc(100% - 2 * var(--swiper-scrollbar-sides-offset, 1%))}.swiper-vertical>.swiper-scrollbar,.swiper-scrollbar.swiper-scrollbar-vertical{position:absolute;left:var(--swiper-scrollbar-left, auto);right:var(--swiper-scrollbar-right, 4px);top:var(--swiper-scrollbar-sides-offset, 1%);z-index:50;width:var(--swiper-scrollbar-size, 4px);height:calc(100% - 2 * var(--swiper-scrollbar-sides-offset, 1%))}.swiper-scrollbar-drag{height:100%;width:100%;position:relative;background:var(--swiper-scrollbar-drag-bg-color, rgba(0, 0, 0, .5));border-radius:var(--swiper-scrollbar-border-radius, 10px);left:0;top:0}.swiper-scrollbar-cursor-drag{cursor:move}.swiper-scrollbar-lock{display:none}.swiper-zoom-container{width:100%;height:100%;display:flex;justify-content:center;align-items:center;text-align:center}.swiper-zoom-container>img,.swiper-zoom-container>svg,.swiper-zoom-container>canvas{max-width:100%;max-height:100%;object-fit:contain}.swiper-slide-zoomed{cursor:move;touch-action:none}.swiper .swiper-notification{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:-1000}.swiper-free-mode>.swiper-wrapper{transition-timing-function:ease-out;margin:0 auto}.swiper-grid>.swiper-wrapper{flex-wrap:wrap}.swiper-grid-column>.swiper-wrapper{flex-wrap:wrap;flex-direction:column}.swiper-fade.swiper-free-mode .swiper-slide{transition-timing-function:ease-out}.swiper-fade .swiper-slide{pointer-events:none;transition-property:opacity}.swiper-fade .swiper-slide .swiper-slide{pointer-events:none}.swiper-fade .swiper-slide-active,.swiper-fade .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper.swiper-cube{overflow:visible}.swiper-cube .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1;visibility:hidden;transform-origin:0 0;width:100%;height:100%}.swiper-cube .swiper-slide .swiper-slide{pointer-events:none}.swiper-cube.swiper-rtl .swiper-slide{transform-origin:100% 0}.swiper-cube .swiper-slide-active,.swiper-cube .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-cube .swiper-slide-active,.swiper-cube .swiper-slide-next,.swiper-cube .swiper-slide-prev{pointer-events:auto;visibility:visible}.swiper-cube .swiper-cube-shadow{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:.6;z-index:0}.swiper-cube .swiper-cube-shadow:before{content:"";background:#000;position:absolute;inset:0;filter:blur(50px)}.swiper-cube .swiper-slide-next+.swiper-slide{pointer-events:auto;visibility:visible}.swiper-cube .swiper-slide-shadow-cube.swiper-slide-shadow-top,.swiper-cube .swiper-slide-shadow-cube.swiper-slide-shadow-bottom,.swiper-cube .swiper-slide-shadow-cube.swiper-slide-shadow-left,.swiper-cube .swiper-slide-shadow-cube.swiper-slide-shadow-right{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper.swiper-flip{overflow:visible}.swiper-flip .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1}.swiper-flip .swiper-slide .swiper-slide{pointer-events:none}.swiper-flip .swiper-slide-active,.swiper-flip .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-top,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-bottom,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-left,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-right{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-creative .swiper-slide{-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;transition-property:transform,opacity,height}.swiper.swiper-cards{overflow:visible}.swiper-cards .swiper-slide{transform-origin:center bottom;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+</style><style>.section {
+    transition: transform .5s, opacity .5s;
+    transition-timing-function: ease-out-cubic;
+  }</style></head>
+<body><div class="page-loader nojs--hide" style="display: none;"><div class="loader"></div></div>
+      <script type="text/javascript" src="/resource/848b99ed/entry.js"></script>
+    <script type="text/javascript" src="https://io.codehero.store/resource/4.58.0-beta.10/lang-zh.js"></script>
+    <script type="text/javascript" src="https://io.codehero.store/hydro-4.58.0-beta.10.js"></script>
+    <nav class="nav slideout-menu slideout-menu-right" id="menu" style="height:53px;">
+  <div class="row" style="margin-top:8px;"><div class="columns clearfix">
+    <ol class="nav__list nav__list--main clearfix" style="font-size:16px;">
+      <li class="nav__list-item" style="height:40px;">
+        <a href="/"><img class="nav__logo" src="/nav_logo_dark.png" style="background-size: 100% 100%;height:40px;width:30px;margin-top:-5px;margin-right:15px;"></a>
+      </li>        <li class="nav__list-item">
+  <a href="/" class="nav__item nav--active">
+    首页
+  </a>
+</li>
+              <li class="nav__list-item">
+  <a href="/p" class="nav__item">
+    题库
+  </a>
+</li>
+              <li class="nav__list-item">
+  <a href="/training" class="nav__item">
+    题单
+  </a>
+</li>
+              <li class="nav__list-item">
+  <a href="/contest" class="nav__item">
+    比赛
+  </a>
+</li>
+              <li class="nav__list-item">
+  <a href="/homework" class="nav__item">
+    作业
+  </a>
+</li>
+              
+              
+              
+      <li class="nav__list-item nav_more dropdown drop-target" data-dropdown-pos="bottom right" data-dropdown-target="#menu-nav-more" style="">
+      <a href="javascript:;" class="nav__item">
+        更多 <span class="icon icon-expand_more"></span>
+      </a>
+    </li></ol>
+    <ol class="nav__list nav__list--secondary clearfix" style="font-size:16px;">
+          <li class="nav__list-item dropdown nav__dropdown drop-target" data-dropdown-pos="bottom right" data-dropdown-custom-class="nav__dropdown" data-dropdown-target="#menu-nav-user" data-dropdown-disabledconstraintowindow="" data-dropdown-trigger-desktop-only="">
+        <a href="/user/5963" class="nav__item">lgliyuchen <span class="icon icon-expand_more nojs--hide"></span></a>
+        
+      </li>
+        </ol>
+  </div></div>
+</nav>
+<nav class="nav--shadow"></nav>
+<div class="slideout-panel slideout-panel-right" id="panel">
+  <div class="slideout-overlay"></div>
+  <div class="header--mobile">
+  <div class="row"><div class="columns clearfix">
+    <div class="float-left">
+      <a class="header--mobile__domain" href="/" target="_self">
+        <img src="/nav_logo_dark.png">
+      </a>
     </div>
+    <div class="float-right">
+      <button type="button" class="header__hamburger">
+  <div class="hamburger hamburger--spin">
+    <span class="hamburger-box">
+      <span class="hamburger-inner"></span>
+    </span>
+  </div>
+</button>
+    </div>
+  </div></div>
+</div>
+  <div class="main" style="margin-top:23px;">
+    <div class="row">
+      <div class="large-9 columns">
+                                  <div class="section visible">
+  <div class="section__body" style="padding: 0 !important;">
+        <div class="swiper hydroSwiper swiper-initialized swiper-horizontal swiper-autoheight swiper-backface-hidden" style="padding: 0 !important;">
+      <div class="swiper-wrapper" style="height: 292px; transform: translate3d(-0.1665px, 0px, 0px); transition-duration: 0ms; transition-delay: 0ms;">
+                
+              <div class="swiper-slide swiper-slide-visible swiper-slide-active swiper-slide-next" data-swiper-slide-index="0" style="margin-right: 30px;">
+          <a href="https://mp.weixin.qq.com/s/RMDNOo528d9VyOXMEGEPmg" title="代码小英雄各校区二维码汇总" target="_blank">
+            <img src="/file/152/dizhi.png" style="width: 100%;">
+          </a>
+        </div></div>
+          </div>
+      </div>
+</div>
+                                            <div class="section page--contest_main visible">
+    <div class="section__header">
+      <h1 class="section__title">比赛</h1>
+    </div>
+    <ol class="section__list contest__list"><li class="section__list__item contest__item contest-type--oi ">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="contest__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1919747400">1</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1919747400">2030-11</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="contest__title"><a href="/contest/6aef2137241912bc8c7dcb55" data-emoji-enabled="">2026禅城区青创赛C++5-6年级组(15:10-17:10)</a></h1>
+              <ul class="supplementary list">
+                <li>
+                  <a href="/contest?rule=oi" class="contest-type-tag"><span class="icon icon-award"></span>OI</a>
+                </li>
+                                <li>
+                  <span class="icon icon-schedule--fill text-blue"></span> 2
+ 小时
+                </li>
+                <li>
+                  <span class="icon icon-user--multiple"></span> 164
+                </li>
+                                  <li class="contest__info-attended">
+                    <span class="icon icon-check"></span> 已参加
+                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item contest__item contest-type--oi ">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="contest__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1919739600">1</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1919739600">2030-11</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="contest__title"><a href="/contest/6aef20ea241912bc8c7dc9dc" data-emoji-enabled="">2026禅城区青创赛C++5-6年级组(13:00-15:00)</a></h1>
+              <ul class="supplementary list">
+                <li>
+                  <a href="/contest?rule=oi" class="contest-type-tag"><span class="icon icon-award"></span>OI</a>
+                </li>
+                                <li>
+                  <span class="icon icon-schedule--fill text-blue"></span> 2
+ 小时
+                </li>
+                <li>
+                  <span class="icon icon-user--multiple"></span> 79
+                </li>
+                              </ul>
+            </div>
+          </div>
+        </li></ol>
+    <ul class="pager pager-bottom"><li>
+      <a class="pager__item next link" href="/contest">更多 &gt;</a>
+    </li></ul>
+  </div>
+                                            <div class="section page--discussion_main visible">
+    <div class="section__header">
+      <h1 class="section__title">讨论</h1>
+    </div>
+      <ol class="section__list discussion__list"><li class="section__list__item discussion__item highlight">
+      <div class="media">
+        <div class="media__left">
+          <div class="discussion__replies numbox">
+            <div class="numbox__num large">20</div>
+            <div class="numbox__text">评论</div>
+          </div>
+        </div>
+        <div class="media__body top">
+          <h1 class="discussion__title"><a href="/discuss/6af03b83241912bc8c828f52#1796032533956" data-emoji-enabled="">讨论区不要乱发评论</a></h1>
+          <ul class="supplementary list">
+            <li>
+              <a class="discussion-node-tag" href="/discuss/contest/6aef2137241912bc8c7dcb55">
+                              <span class="v-center icon icon-award"></span>
+                              2026禅城区青创赛C++5-6年级组(15:10-17:10)
+              </a>
+            </li>
+            <li>281 次查看</li>
+            <li>
+              <span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="//cn.gravatar.com/avatar/d7b41447857ab9297329a84d7cfba540?d=mm&amp;s=64" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/2076">
+          温老师 (tcwenguihong)
+      </a>
+  </span>
 
-    <div class="board">
-      <canvas id="canvas" width="400" height="400"></canvas>
-      <div class="start-screen" id="startScreen">
-        <h1>贪吃蛇游戏</h1>
-        <p>这是AoPur做的贪吃蛇游戏</p>
-        <p>点击屏幕开始游戏</p>
+              @
+              <span class="time relative" data-timestamp="1796032533.956">2026-11-30 17:55:33</span>
+            </li></ul>
+        </div>
+      </div>
+    </li><li class="section__list__item discussion__item highlight">
+      <div class="media">
+        <div class="media__left">
+          <div class="discussion__replies numbox">
+            <div class="numbox__num large">24</div>
+            <div class="numbox__text">评论</div>
+          </div>
+        </div>
+        <div class="media__body top">
+          <h1 class="discussion__title"><a href="/discuss/6aec7e99241912bc8c77725b#1795958678488" data-emoji-enabled="">[官方发布]关于第31届月赛比赛通知以及奖品预告</a></h1>
+          <ul class="supplementary list">
+            <li>
+              <a class="discussion-node-tag" href="/discuss/node/C%2B%2B">
+                              <span class="v-center icon icon-flag"></span>
+                              C++
+              </a>
+            </li>
+            <li>174 次查看</li>
+            <li>
+              <span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fhbimg.b0.upaiyun.com%2F8f90c8e95c443f9d467e76d9b3017e35ba91ff4f177663-Xh4mtJ_fw658&amp;refer=http%3A%2F%2Fhbimg.b0.upaiyun.com&amp;app=2002&amp;size=f9999,10000&amp;q=a80&amp;n=0&amp;g=0n&amp;fmt=auto?sec=1671633961&amp;t=2d6d8b098a062ecee3c487290ab08f23" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/152">
+          罗老师 (luokunkun)
+      </a>
+  </span>
+
+              @
+              <span class="time relative" data-timestamp="1795958678.488">2026-11-29 21:24:38</span>
+            </li></ul>
+        </div>
+      </div>
+    </li><li class="section__list__item discussion__item highlight">
+      <div class="media">
+        <div class="media__left">
+          <div class="discussion__replies numbox">
+            <div class="numbox__num large">9</div>
+            <div class="numbox__text">评论</div>
+          </div>
+        </div>
+        <div class="media__body top">
+          <h1 class="discussion__title"><a href="/discuss/6ae696e3241912bc8c6705f2#1795958097226" data-emoji-enabled="">[官方发布]第30届英雄杯获奖名单</a></h1>
+          <ul class="supplementary list">
+            <li>
+              <a class="discussion-node-tag" href="/discuss/node/C%2B%2B">
+                              <span class="v-center icon icon-flag"></span>
+                              C++
+              </a>
+            </li>
+            <li>139 次查看</li>
+            <li>
+              <span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fhbimg.b0.upaiyun.com%2F8f90c8e95c443f9d467e76d9b3017e35ba91ff4f177663-Xh4mtJ_fw658&amp;refer=http%3A%2F%2Fhbimg.b0.upaiyun.com&amp;app=2002&amp;size=f9999,10000&amp;q=a80&amp;n=0&amp;g=0n&amp;fmt=auto?sec=1671633961&amp;t=2d6d8b098a062ecee3c487290ab08f23" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/152">
+          罗老师 (luokunkun)
+      </a>
+  </span>
+
+              @
+              <span class="time relative" data-timestamp="1795958097.226">2026-11-29 21:14:57</span>
+            </li></ul>
+        </div>
+      </div>
+    </li></ol>
+      <ul class="pager pager-bottom"><li>
+      <a class="pager__item next link" href="/discuss">更多 &gt;</a>
+    </li></ul>
+  </div>
+                                            <div class="section page--homework_main visible">
+    <div class="section__header">
+      <h1 class="section__title">作业</h1>
+    </div>
+    <ol class="section__list homework__list"><li class="section__list__item homework__item">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="homework__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1799596740">10</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1799596740">2027-1</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="homework__title"><a href="/homework/6b093237241912bc8cb25818" data-emoji-enabled="">【11.27  花苑五年级信息班】【南海区历年真题-补充训练】</a></h1>
+              <ul class="supplementary list">
+                <li>状态: 正在进行…</li>
+                <li>开始时间: <span class="time relative" data-timestamp="1795622400">2026-11-26 0:00:00</span></li>
+                <li>
+                                      截止时间: <span class="time relative" data-timestamp="1799596740">2027-1-10 23:59:00</span>
+                                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item homework__item">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="homework__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1798819140">1</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1798819140">2027-1</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="homework__title"><a href="/homework/6b092e3c241912bc8cb25693" data-emoji-enabled="">桂城中心-凌云班-数论1</a></h1>
+              <ul class="supplementary list">
+                <li>状态: 正在进行…</li>
+                <li>开始时间: <span class="time relative" data-timestamp="1795708800">2026-11-27 0:00:00</span></li>
+                <li>
+                                      截止时间: <span class="time relative" data-timestamp="1798819140">2027-1-1 23:59:00</span>
+                                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item homework__item">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="homework__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1798732740">31</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1798732740">2026-12</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="homework__title"><a href="/homework/6b03e339241912bc8ca815c7" data-emoji-enabled="">【11.23 花苑五年级信息班】【二维数组提升练习】</a></h1>
+              <ul class="supplementary list">
+                <li>状态: 正在进行…</li>
+                <li>开始时间: <span class="time relative" data-timestamp="1795276800">2026-11-22 0:00:00</span></li>
+                <li>
+                                      截止时间: <span class="time relative" data-timestamp="1798732740">2026-12-31 23:59:00</span>
+                                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item homework__item">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="homework__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1798732740">31</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1798732740">2026-12</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="homework__title"><a href="/homework/6b0d2b95241912bc8cbbc9ea" data-emoji-enabled="">11.30【桂外】【简单分支】</a></h1>
+              <ul class="supplementary list">
+                <li>状态: 正在进行…</li>
+                <li>开始时间: <span class="time relative" data-timestamp="1795968000">2026-11-30 0:00:00</span></li>
+                <li>
+                                      截止时间: <span class="time relative" data-timestamp="1798732740">2026-12-31 23:59:00</span>
+                                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item homework__item">
+          <div class="media">
+            <div class="media__left medium">
+              <div class="homework__date numbox">
+                <div class="numbox__num large"><span class="time" data-timestamp="1798732740">31</span></div>
+                <div class="numbox__text"><span class="time" data-timestamp="1798732740">2026-12</span></div>
+              </div>
+            </div>
+            <div class="media__body medium">
+              <h1 class="homework__title"><a href="/homework/6b0b84ba241912bc8cb8b3ef" data-emoji-enabled="">【环宇城】【沙】【11/29】【邓顺朗 二分查找】</a></h1>
+              <ul class="supplementary list">
+                <li>状态: 正在进行…</li>
+                <li>开始时间: <span class="time relative" data-timestamp="1795881600">2026-11-29 0:00:00</span></li>
+                <li>
+                                      截止时间: <span class="time relative" data-timestamp="1798732740">2026-12-31 23:59:00</span>
+                                  </li>
+                              </ul>
+            </div>
+          </div>
+        </li></ol>
+    <ul class="pager pager-bottom"><li>
+      <a class="pager__item next link" href="/homework">更多 &gt;</a>
+    </li></ul>
+  </div>
+                                            <div class="section page--training_main visible">
+    <div class="section__header">
+      <h1 class="section__title">题单</h1>
+    </div>
+    <ol class="section__list all primary training__list"><li class="section__list__item training__item">
+          <div class="media">
+            <div class="media__left middle">
+              <div class="training__participants numbox">
+                <div class="numbox__num large">2712</div>
+                <div class="numbox__text">已参加</div>
+              </div>
+            </div>
+            <div class="media__body middle">
+              <h1 class="training__title"><a href="/training/63070c9380c778a545c39b42" data-emoji-enabled="">语法入门2.0</a></h1>
+              <div class="training__intro typo">
+                <p>任何一个伟大的梦想，都有一个微不足道的开始。</p>
+              </div>
+              <ul class="supplementary list training__progress">
+                <li>
+                  <span class="icon icon-flag text-blue"></span> 39 小节, 495 道题
+                </li>
+                <li>
+                                                    <span class="icon training-status--icon progress"></span>
+                  <span class="training-status--text progress">已完成 74%</span>
+                                                  </li>
+              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item training__item">
+          <div class="media">
+            <div class="media__left middle">
+              <div class="training__participants numbox">
+                <div class="numbox__num large">481</div>
+                <div class="numbox__text">已参加</div>
+              </div>
+            </div>
+            <div class="media__body middle">
+              <h1 class="training__title"><a href="/training/652eb4a4127b1e11d9864ed0" data-emoji-enabled="">6OI数学专题</a></h1>
+              <div class="training__intro typo">
+                <p>OI数学专题</p>
+              </div>
+              <ul class="supplementary list training__progress">
+                <li>
+                  <span class="icon icon-flag text-blue"></span> 7 小节, 27 道题
+                </li>
+                <li>
+                                                    <span class="icon training-status--icon progress"></span>
+                  <span class="training-status--text progress">已完成 11%</span>
+                                                  </li>
+              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item training__item">
+          <div class="media">
+            <div class="media__left middle">
+              <div class="training__participants numbox">
+                <div class="numbox__num large">807</div>
+                <div class="numbox__text">已参加</div>
+              </div>
+            </div>
+            <div class="media__body middle">
+              <h1 class="training__title"><a href="/training/626b7ad759c9f1f24f2e5986" data-emoji-enabled="">真题模拟</a></h1>
+              <div class="training__intro typo">
+                <p>这些是我们四处收集回来的真题，当你刷完这批题目，你会发现南海区信息学竞赛只是一场简单的练习。</p>
+              </div>
+              <ul class="supplementary list training__progress">
+                <li>
+                  <span class="icon icon-flag text-blue"></span> 49 小节, 259 道题
+                </li>
+                <li>
+                                                    <span class="icon training-status--icon progress"></span>
+                  <span class="training-status--text progress">已完成 0%</span>
+                                                  </li>
+              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item training__item">
+          <div class="media">
+            <div class="media__left middle">
+              <div class="training__participants numbox">
+                <div class="numbox__num large">466</div>
+                <div class="numbox__text">已参加</div>
+              </div>
+            </div>
+            <div class="media__body middle">
+              <h1 class="training__title"><a href="/training/6319a6e2f4b504fa8a17feac" data-emoji-enabled="">C++九级课程</a></h1>
+              <div class="training__intro typo">
+                <p>离伟大的目标更近了一步。</p>
+              </div>
+              <ul class="supplementary list training__progress">
+                <li>
+                  <span class="icon icon-flag text-blue"></span> 11 小节, 61 道题
+                </li>
+                <li>
+                                                    <span class="icon training-status--icon progress"></span>
+                  <span class="training-status--text progress">已完成 2%</span>
+                                                  </li>
+              </ul>
+            </div>
+          </div>
+        </li><li class="section__list__item training__item">
+          <div class="media">
+            <div class="media__left middle">
+              <div class="training__participants numbox">
+                <div class="numbox__num large">386</div>
+                <div class="numbox__text">已参加</div>
+              </div>
+            </div>
+            <div class="media__body middle">
+              <h1 class="training__title"><a href="/training/635268c564a529f582f6513e" data-emoji-enabled="">南海镇赛真题</a></h1>
+              <div class="training__intro typo">
+                <p>南海区各镇镇赛真题合集</p>
+              </div>
+              <ul class="supplementary list training__progress">
+                <li>
+                  <span class="icon icon-flag text-blue"></span> 15 小节, 89 道题
+                </li>
+                <li>
+                                                    <span class="icon training-status--icon progress"></span>
+                  <span class="training-status--text progress">已完成 0%</span>
+                                                  </li>
+              </ul>
+            </div>
+          </div>
+        </li></ol>
+    <ul class="pager pager-bottom"><li>
+      <a class="pager__item next link" href="/training">更多 &gt;</a>
+    </li></ul>
+  </div>
+                                            <div class="section visible">
+    <div class="section__header">
+      <h1 class="section__title">排名</h1>
+    </div>
+    <div class="section__body no-padding">
+      <div>
+        <div class="section__table-container"><table class="data-table section__table-header"><colgroup>
+            <col class="col--rank">
+            <col class="col--user">
+            <col class="col--rp">
+            <col class="col--bio">
+          </colgroup><thead>
+            <tr>
+              <th class="col--rank">排名</th>
+              <th class="col--user">用户名</th>
+              <th class="col--rp">RP</th>
+              <th class="col--bio" style="margin-top: 6.5px;">个人简介</th>
+            </tr>
+          </thead></table><table class="data-table">
+          <colgroup>
+            <col class="col--rank">
+            <col class="col--user">
+            <col class="col--rp">
+            <col class="col--bio">
+          </colgroup>
+          
+          <tbody>              <tr>
+                <td class="col--rank">1</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="//cn.gravatar.com/avatar/70489699eafb27bd52c1ba2c4d11cb33?d=mm&amp;s=64" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5555">
+          陆宽 (xtlukuan)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3440</td>
+                <td class="col--bio" style="margin-top: 6.5px;">星星之火，可以燎原。<br>
+<em>friend的主页</em>:<a href="https://io">https://io</a>....</td>
+              </tr>              <tr>
+                <td class="col--rank">2</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/5898/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5898">
+          闫浙楷 (hyyanzhekai)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3300</td>
+                <td class="col--bio" style="margin-top: 6.5px;"><a href="https://seve42.github.io/OItrainer/end.html">https://seve42.github.io/OItrainer/end.html</a></td>
+              </tr>              <tr>
+                <td class="col--rank">3</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/5871/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5871">
+          小黄入 (lszxhuangyihong)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3300</td>
+                <td class="col--bio" style="margin-top: 6.5px;">        <video width="100%" controls="">
+          <source src="https://www.bilibili.com/video/BV1zs411e74E?t=157.7" type="video/mp4">
+          Your browser doesn't support video tag.
+        </video>我...</td>
+              </tr>              <tr>
+                <td class="col--rank">4</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/2470/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/2470">
+          林 (yeliuyulin)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3260</td>
+                <td class="col--bio" style="margin-top: 6.5px;">隐退ing...
+
+蒟蒻 OIer
+
+南实初二生
+
+[洛谷  <em>lyl</em> ](<a href="https://www.luogu.c">https://www.luogu.c</a>...</td>
+              </tr>              <tr>
+                <td class="col--rank">5</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/5148/.avatar.jpeg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5148">
+          邓顺朗 (dwdengshunlang)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3240</td>
+                <td class="col--bio" style="margin-top: 6.5px;">暴力出奇迹，骗分过样例。
+
+·数学先打表，ＤＰ看运气。
+
+·穷举ＴＬＥ，递推ＵＫＥ。
+
+·模拟ＭＬＥ，贪心还ＣＥ。
+...</td>
+              </tr>              <tr>
+                <td class="col--rank">6</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/1004/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/1004">
+          莫真欢 (dwmozhenhuan)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3210</td>
+                <td class="col--bio" style="margin-top: 6.5px;"><a href="https://www.crazygames.com/game/veck-io">枪战</a>
+
+[OI教练模拟器](https...</td>
+              </tr>              <tr>
+                <td class="col--rank">7</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/4445/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/4445">
+          刘宸誉(florr.io) (dpliuchenyu)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3210</td>
+                <td class="col--bio" style="margin-top: 6.5px;">![image](<a href="https://io.codehero.store/file/4373/_7hlDTFZtEeODDPA-rO">https://io.codehero.store/file/4373/_7hlDTFZtEeODDPA-rO</a>...</td>
+              </tr>              <tr>
+                <td class="col--rank">8</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/4191/.avatar.jpeg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/4191">
+          冯·卡门 (gcfengchuanjie)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3170</td>
+                <td class="col--bio" style="margin-top: 6.5px;">
+<img src="/file/4191/30UfKWjcM7CObq5EO6bkH.jpeg" alt="image">
+}<a href="https://img1">https://img1</a>...</td>
+              </tr>              <tr>
+                <td class="col--rank">9</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/989/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/989">
+          陈建州(广东第二蛆) (dwchenjianzhou)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3160</td>
+                <td class="col--bio" style="margin-top: 6.5px;"><a href="https://seve42.github.io/OItrainer/end.html">https://seve42.github.io/OItrainer/end.html</a>
+append(字符串)	末尾追加字符串...</td>
+              </tr>              <tr>
+                <td class="col--rank">10</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/992/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/992">
+          喻子洋 (dwyuziyang)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3160</td>
+                <td class="col--bio" style="margin-top: 6.5px;">100 100 100 100 100 5
+
+
+
+
+253229680
+<a href="https://www.rngdle.com">https://www.rngdle.com</a>...</td>
+              </tr>              <tr>
+                <td class="col--rank">11</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/5157/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5157">
+          WCR·Hawei (dwwangchurui)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3150</td>
+                <td class="col--bio" style="margin-top: 6.5px;">### ！点三角
+### ！Dot the triangle
+### ！Ein Dreieck
+### ！Точечный...</td>
+              </tr>              <tr>
+                <td class="col--rank">12</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="//cn.gravatar.com/avatar/1f606866968b51005d74c86cdce8c04f?d=mm&amp;s=64" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5552">
+          张恒硕 (xtzhanghengshuo)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3110</td>
+                <td class="col--bio" style="margin-top: 6.5px;">#^.^# ??
+```language
+#include&lt;bits/stdc++.h&gt;
+#include&lt;windows...</td>
+              </tr>              <tr>
+                <td class="col--rank">13</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/2397/.avatar.jpeg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/2397">
+          玄——后室迷 (gcliyilin)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3110</td>
+                <td class="col--bio" style="margin-top: 6.5px;">此生无悔入c++，来世还做编程人
+
+c++启动！！！！！！ ！ ！ ！ ！ ！ ！ ！ ！ ！ ！ ！！！！！！！！！！！！...</td>
+              </tr>              <tr>
+                <td class="col--rank">14</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/1016/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/1016">
+          陈卓奕 (dwchenzhuoyi)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3100</td>
+                <td class="col--bio" style="margin-top: 6.5px;">U/JJZA-QBF9-CZ36-BYAU
+<img src="/file/1016/KX46Tf5V2sqNW0oouGg1w.png" alt="">...</td>
+              </tr>              <tr>
+                <td class="col--rank">15</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/4884/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/4884">
+          浮生若弦 (dwluojiehao)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3100</td>
+                <td class="col--bio" style="margin-top: 6.5px;"><img src="/file/4884/LBPhztMg33h9Hz02mllzY.png" alt="">
+
+`该用户太懒，这里啥也没写 (′?ω?...</td>
+              </tr>              <tr>
+                <td class="col--rank">16</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/1021/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/1021">
+          ZJH (dwzhijunhao)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3100</td>
+                <td class="col--bio" style="margin-top: 6.5px;">#include&lt;bits/stdc++.h&gt;
+#include&lt;windows.h&gt;
+using namespace st...</td>
+              </tr>              <tr>
+                <td class="col--rank">17</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="//cn.gravatar.com/avatar/5e46f91714267a4f8a2b3155a753225f?d=mm&amp;s=64" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5504">
+          李睿强 (gcliruiqiang)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3090</td>
+                <td class="col--bio" style="margin-top: 6.5px;"></td>
+              </tr>              <tr>
+                <td class="col--rank">18</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/4425/.avatar.jpg" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/4425">
+          《LZC》 (xtliangzichen)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3090</td>
+                <td class="col--bio" style="margin-top: 6.5px;">这个人的个人简介被我删了
+
+
+</td>
+              </tr>              <tr>
+                <td class="col--rank">19</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/4235/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/4235">
+          阮恒 (gcruanheng)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3070</td>
+                <td class="col--bio" style="margin-top: 6.5px;">
+????
+
+![](/file/4235/v1o-B-52NHp...</td>
+              </tr>              <tr>
+                <td class="col--rank">20</td>
+                <td class="col--user" style="width:17rem"><span class="user-profile-link">
+      <img class="small user-profile-avatar v-center" loading="lazy" src="/file/5884/.avatar.png" width="20" height="20">
+    <a class="user-profile-name uname--lv10" href="/user/5884">
+          很笨的入 (gmliuchihao)
+      </a>
+                          </span>
+</td>
+                <td class="col--rp" style="width: 3.8rem">3070</td>
+                <td class="col--bio" style="margin-top: 6.5px;"><strong>目标：刷题 刷题 刷题</strong>
+
+<strong>所言是，虽盗跋之语不可为非；所言非，虽尧舜之语不可为是</strong>
+
+**"他是国王吗?"...</td>
+              </tr></tbody>
+        </table></div>
       </div>
     </div>
-
-    <p>使用键盘方向键控制蛇移动</p>
-  </main>
-
-  <script>
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
-    const scoreElement = document.getElementById("score");
-    const startScreen = document.getElementById("startScreen");
-    const restartButton = document.getElementById("restart");
-
-    const cellSize = 20;
-    const cellCount = canvas.width / cellSize;
-
-    let snake;
-    let direction;
-    let food;
-    let score;
-    let timer;
-    let running = false;
-
-    function placeFood() {
-      do {
-        food = {
-          x: Math.floor(Math.random() * cellCount),
-          y: Math.floor(Math.random() * cellCount)
-        };
-      } while (snake.some(part => part.x === food.x && part.y === food.y));
+  </div>
+                  </div>
+      <div class="large-3 columns">
+                                  <div class="section side nojs--hide visible">
+  <div class="section__header">
+    <h1 class="section__title">每日箴言</h1>
+  </div>
+  <div class="section__body typo" name="hitokoto"><p>末将于禁，愿为曹家世代赴汤蹈火。</p></div>
+</div>
+                                          <div class="section side nojs--hide visible" style="user-select: none;">
+  <div class="section__header">
+    <h1 class="section__title" id="countdown_title">CodeHero 倒计时</h1>
+  </div>
+  
+    <div class="section__body typo" style="color:#444;line-height:2;user-select:text;" id="countdowns">
+                距 第二十六届英雄杯挑战赛 还有  天<br>
+                距 南海区信息学竞赛 还有  天<br>
+          </div>
+  </div>
+<script>
+    function loadCountdown(){
+        console.log('Powered by hydrooj-countdown https://github.com/liyanqwq/hydrooj-countdown');
+        window.dispatchEvent(new Event('countdown-finish'));
     }
+    window.addEventListener('load', loadCountdown, {once : true});
+</script>                                          <div class="section side visible">
+  <div class="section__header">
+    <h1 class="section__title">搜索</h1>
+  </div>
+  <form method="get" action="p">
+    <div class="section__body">
+      <label>
+        <input name="q" type="text" class="textbox" value="" placeholder="1001">
+      </label>
+      <button type="submit" class="primary button">搜索</button>
+    </div>
+  </form>
+</div>                                            <div class="section side nojs--hide visible">
+    <div class="section__header">
+      <h1 class="section__title">最新题目</h1>
+    </div>
+    <div class="section__body typo no-media col--problem-name"><p>
+              <a href="/p/8456">GESP三级模拟填空题2</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795924698">2026-11-29 11:58:18</span></span>
+        </p><p>
+              <a href="/p/8455">GESP三级模拟填空题</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795924606">2026-11-29 11:56:46</span></span>
+        </p><p>
+              <a href="/p/8454">【经典】树状数组：动态第 K 小</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795918651">2026-11-29 10:17:31</span></span>
+        </p><p>
+              <a href="/p/8453">【经典】树状数组：动态排名</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795918634">2026-11-29 10:17:14</span></span>
+        </p><p>
+              <a href="/p/8452">【经典】树状数组：单点修改与区间异或查询</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795918610">2026-11-29 10:16:50</span></span>
+        </p><p>
+              <a href="/p/8451">【经典】树状数组：区间修改与区间查询</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795918586">2026-11-29 10:16:26</span></span>
+        </p><p>
+              <a href="/p/8450">【经典】树状数组：区间阈值计数</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795918525">2026-11-29 10:15:25</span></span>
+        </p><p>
+              <a href="/p/xp20261128">【变量、运算与输入输出】——GESP一级客观题真题</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795863069">2026-11-28 18:51:09</span></span>
+        </p><p>
+              <a href="/p/8442">字母大小写转换</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795855992">2026-11-28 16:53:12</span></span>
+        </p><p>
+              <a href="/p/8441">环形移动</a>
+          <span style="float: right"><span class="time relative" data-timestamp="1795855877">2026-11-28 16:51:17</span></span>
+        </p></div>
+  </div>
+                                            <div class="section side nojs--hide visible">
+    <div class="section__header">
+      <h1 class="section__title">收藏的题目</h1>
+    </div>
+    <div class="section__body typo no-media col--problem-name"><p data-star-action="/p/304" data-star="true"><form class="star-form form--inline" action="/p/304" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/304"><b>304</b>
+&nbsp;&nbsp;[cyf] 有多少因数</a>
+        </p><p data-star-action="/p/465" data-star="true"><form class="star-form form--inline" action="/p/465" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/465"><b>465</b>
+&nbsp;&nbsp;[优选][数组基础]与指定数字相同的数的个数</a>
+        </p><p data-star-action="/p/1255" data-star="true"><form class="star-form form--inline" action="/p/1255" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1255"><b>1255</b>
+&nbsp;&nbsp;[ysf] n钱买n鸡(一:基础版)</a>
+        </p><p data-star-action="/p/1256" data-star="true"><form class="star-form form--inline" action="/p/1256" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1256"><b>1256</b>
+&nbsp;&nbsp;[ysf][嵌套循环]n钱买n鸡(二:提高版)</a>
+        </p><p data-star-action="/p/1349" data-star="true"><form class="star-form form--inline" action="/p/1349" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1349"><b>1349</b>
+&nbsp;&nbsp;[蓝桥杯][12届国赛]B.分解质因数</a>
+        </p><p data-star-action="/p/1366" data-star="true"><form class="star-form form--inline" action="/p/1366" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1366"><b>1366</b>
+&nbsp;&nbsp;[ysf][自定义函数]菱形的面积</a>
+        </p><p data-star-action="/p/1444" data-star="true"><form class="star-form form--inline" action="/p/1444" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1444"><b>1444</b>
+&nbsp;&nbsp;纸盒的最大体积是多少?</a>
+        </p><p data-star-action="/p/1446" data-star="true"><form class="star-form form--inline" action="/p/1446" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1446"><b>1446</b>
+&nbsp;&nbsp;求数列的第n项的值是多少？</a>
+        </p><p data-star-action="/p/1447" data-star="true"><form class="star-form form--inline" action="/p/1447" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1447"><b>1447</b>
+&nbsp;&nbsp;将n拆成3个数的和</a>
+        </p><p data-star-action="/p/1448" data-star="true"><form class="star-form form--inline" action="/p/1448" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1448"><b>1448</b>
+&nbsp;&nbsp;[ysf][for循环]最大值和次大值</a>
+        </p><p data-star-action="/p/1449" data-star="true"><form class="star-form form--inline" action="/p/1449" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1449"><b>1449</b>
+&nbsp;&nbsp;小师妹的错误减法</a>
+        </p><p data-star-action="/p/1450" data-star="true"><form class="star-form form--inline" action="/p/1450" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1450"><b>1450</b>
+&nbsp;&nbsp;[ysf]猜年龄</a>
+        </p><p data-star-action="/p/1903" data-star="true"><form class="star-form form--inline" action="/p/1903" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1903"><b>1903</b>
+&nbsp;&nbsp;[5t][线性遍历]水桶</a>
+        </p><p data-star-action="/p/1905" data-star="true"><form class="star-form form--inline" action="/p/1905" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1905"><b>1905</b>
+&nbsp;&nbsp;[5t][循环控制]电梯升降</a>
+        </p><p data-star-action="/p/1906" data-star="true"><form class="star-form form--inline" action="/p/1906" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1906"><b>1906</b>
+&nbsp;&nbsp;混合牛奶</a>
+        </p><p data-star-action="/p/1933" data-star="true"><form class="star-form form--inline" action="/p/1933" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1933"><b>1933</b>
+&nbsp;&nbsp;[5t][二维数组]芯片测试</a>
+        </p><p data-star-action="/p/1940" data-star="true"><form class="star-form form--inline" action="/p/1940" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1940"><b>1940</b>
+&nbsp;&nbsp;[5t][贪心]独木桥</a>
+        </p><p data-star-action="/p/1974" data-star="true"><form class="star-form form--inline" action="/p/1974" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1974"><b>1974</b>
+&nbsp;&nbsp;[5t][进制]好数</a>
+        </p><p data-star-action="/p/1985" data-star="true"><form class="star-form form--inline" action="/p/1985" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/1985"><b>1985</b>
+&nbsp;&nbsp;[5t][map][结构体]Max的王国</a>
+        </p><p data-star-action="/p/3244" data-star="true"><form class="star-form form--inline" action="/p/3244" method="post">
+        <input type="hidden" name="operation" value="star">
+        <input type="hidden" name="star" value="false">
+        <button class="star activated" type="submit">
+          <span class="starred--hide"><span class="icon icon-star--outline" data-tooltip="收藏"></span></span>
+          <span class="starred--show"><span class="icon icon-star" data-tooltip="取消收藏"></span></span>
+        </button>
+      </form>
+              <a href="/p/3244"><b>3244</b>
+&nbsp;&nbsp;[自定义函数][5t]【2009合肥瑶海】求同构数</a>
+        </p></div>
+  </div>
+                                              <div class="section side visible">
+  <div class="section__header">
+    <h1 class="section__title">讨论节点</h1>
+  </div>
+  <div class="section__body"><ul class="group-list"><li class="group-list__item">
+      <h2 class="section__title">更多讨论</h2>
+      <ol class="chip-list"><li class="chip-list__item"><a class="typo-a" href="/discuss/node/ACM">ACM</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/C">C</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/C%2B%2B">C++</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/PHP">PHP</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/Python">Python</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E4%BF%9D%E9%80%81">保送</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%85%B6%E4%BB%96">其他</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%95%B0%E5%AD%A6">数学</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%95%B0%E6%8D%AE%E5%BA%93">数据库</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%B8%B8%E6%88%8F">游戏</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E7%BC%96%E7%A8%8B">编程</a></li></ol>
+    </li><li class="group-list__item">
+      <h2 class="section__title">CodeHero</h2>
+      <ol class="chip-list"><li class="chip-list__item"><a class="typo-a" href="/discuss/node/GOC%E5%8A%A8%E7%94%BB%E7%A4%BE">GOC动画社</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/scratch%E7%A4%BE%E5%9B%A2">scratch社团</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%80%A1%E6%B5%B7%E6%97%A5%E6%8A%A5">怡海日报</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%9C%88%E8%B5%9B">月赛</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E7%81%AF%E4%BA%94%E6%97%A5%E6%8A%A5">灯五日报</a></li></ol>
+    </li><li class="group-list__item">
+      <h2 class="section__title">算法</h2>
+      <ol class="chip-list"><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%87%A0%E4%BD%95">几何</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92">动态规划</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%8D%9A%E5%BC%88%E8%AE%BA">博弈论</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%9B%BE%E8%AE%BA">图论</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%B9%B6%E6%9F%A5%E9%9B%86">并查集</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%8E%92%E5%BA%8F">排序</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%90%9C%E7%B4%A2">搜索</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%95%B0%E8%AE%BA">数论</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E7%BD%91%E7%BB%9C%E6%B5%81">网络流</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E8%83%8C%E5%8C%85">背包</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E8%B4%AA%E5%BF%83">贪心</a></li></ol>
+    </li><li class="group-list__item">
+      <h2 class="section__title">探索</h2>
+      <ol class="chip-list"><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%88%86%E4%BA%AB">分享</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E9%97%AE%E7%AD%94">问答</a></li></ol>
+    </li><li class="group-list__item">
+      <h2 class="section__title">数据结构</h2>
+      <ol class="chip-list"><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%9B%BE">图</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E5%A0%86">堆</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%90%9C%E7%B4%A2%E6%A0%91">搜索树</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%95%A3%E5%88%97%E8%A1%A8">散列表</a></li><li class="chip-list__item"><a class="typo-a" href="/discuss/node/%E6%A0%88%E5%92%8C%E9%98%9F%E5%88%97">栈和队列</a></li></ol>
+    </li></ul></div>
+</div>                                          <div class="section side visible">
+  <div class="section__header">
+    <h1 class="section__title">我的校园</h1>
+  </div>
+  <div class="section__body"></div>
+</div>
+                  </div>
+  </div>
+  </div>
+  <div class="footer">
+  <div class="row"><div class="columns">
+        <div class="medium-3 large-2 columns footer__category expandable">
+        <h1>
+          开发
+          <span class="expand-icon">
+            <span class="icon icon-expand_more"></span>
+          </span>
+        </h1>
+        <div class="footer__category__expander"><ul class="footer__category__list">
+          <li class="footer__category__item"><a href="https://sc.codehero.store" target="_blank">Scratch创作平台</a></li>
+          <li class="footer__category__item"><a href="https://tk.codehero.store" target="_blank">Scratch题库</a></li>
+          <li class="footer__category__item"><a href="https://we.bianjie.store/merchant.html" target="_blank">教务管理系统</a></li>
+          <li class="footer__category__item"><a href="/wiki/help">帮助</a></li>
+          <li class="footer__category__item" style="display:none;"><a href="#">API</a></li>
+        </ul></div>
+      </div>
+      <div class="medium-3 large-2 columns footer__category expandable end">
+        <h1>
+          校区分布
+          <span class="expand-icon">
+            <span class="icon icon-expand_more"></span>
+          </span>
+        </h1>
+        <div class="footer__category__expander"><ul class="footer__category__list">
+          <li class="footer__category__item">桂城中海寰宇城校区</li>
+          <li class="footer__category__item">桂城佳盛广场校区</li>
+          <li class="footer__category__item">大沥广佛智城校区</li>
+          <li class="footer__category__item">狮山奥园广场校区</li>
+          <li class="footer__category__item">罗村富弘广场校区</li>
+	<li class="footer__category__item">禅城世博广场校区</li>
+          <!--<li class="footer__category__item"><a href="#">Blog</a></li>-->
+        </ul></div>
+      </div>
+      <div class="medium-3 large-2 columns footer__category expandable end">
+         <img src="/63.png" width="98px" height="105px">
+      </div>
+      <div class="medium-3 large-2 columns footer__category expandable end" style="position:relative;">
+         <img src="/weixin.jpg">
+         <p style="width:80px;text-align:center;"><span style="font-size:13px;font-weight:bold;">加盟我们</span></p>
+      </div>
+      <div class="medium-3 large-2 columns footer__category expandable end" style="position:relative;">
+         <img src="/weixin.jpg">
+         <p style="width:80px;text-align:center;"><span style="font-size:13px;font-weight:bold;">报名学习</span></p>
+      </div>
+    </div>
+      <div class="footer__extra-link clearfix">
+      <div class="footer__extra-left">
+        <ol class="clearfix">
+          <li class="footer__extra-link-item"><a href="/wiki/about">关于</a></li>
+          <li class="footer__extra-link-item"><a href="/wiki/about#contact"><!-- 联系我们 -->报名学习</a></li>
+          <li class="footer__extra-link-item"><a href="/wiki/about#privacy">隐私</a></li>
+          <li class="footer__extra-link-item"><a href="/wiki/about#tos">服务条款</a></li>
+          <li class="footer__extra-link-item dropdown drop-target" data-dropdown-target="#menu-footer-lang">
+            <span><span class="icon icon-global"></span> Language <span class="icon icon-expand_less"></span></span>
+            
+          </li>
+          <li class="footer__extra-link-item"><h><a href="https://beian.miit.gov.cn/#/Integrated/index" style="font-weight: bold;color=black">粤ICP备20001523号</a></h>
+          </li>
+          <li class="footer__extra-link-item"><a href="/record">评测队列</a></li>
+          <li class="footer__extra-link-item"><a href="/status">服务状态</a></li>
+          <li class="footer__extra-link-item dropdown drop-target" data-dropdown-target="#menu-footer-theme">
+            <span><span class="icon icon-global"></span> 主题 <span class="icon icon-expand_less"></span></span>
+            
+          </li>
+        </ol>
+      </div>
+      <div class="footer__extra-right">
+        <ol class="clearfix"><li class="footer__extra-link-item"></li><li class="footer__extra-link-item"><style type="text/css">.nothing-icon{background-image: url('/15a339df13.svg')}</style></li><li class="footer__extra-link-item">Worker 0 in 102ms</li>
+          <!-- Prepare 0ms -->
+          <!-- Method 76ms -->
+          <li class="footer__extra-link-item">Powered by <a href="https://sc.codehero.store">CodeHero</a></li><a href="https://sc.codehero.store">
+        </a></ol><a href="https://sc.codehero.store">
+      </a></div><a href="https://sc.codehero.store">
+    </a></div><a href="https://sc.codehero.store">
+  </a></div></div><a href="https://sc.codehero.store">
+</a></div><a href="https://sc.codehero.store">
 
-    function reset() {
-      clearInterval(timer);
-      snake = [
-        { x: 10, y: 10 },
-        { x: 9, y: 10 },
-        { x: 8, y: 10 }
-      ];
-      direction = { x: 1, y: 0 };
-      score = 0;
-      running = false;
-      scoreElement.textContent = score;
-      placeFood();
-      draw();
-      startScreen.style.display = "grid";
-    }
+</a><div class="dialog dialog--signin" style="display:none"><a href="https://sc.codehero.store">
+  </a><div class="dialog__content"><a href="https://sc.codehero.store">
+        </a><div class="dialog--signin__main"><a href="https://sc.codehero.store">
+      </a><form action="/login" method="post"><a href="https://sc.codehero.store">
+        </a><div class="dialog--signin__close-container supplementary"><a href="https://sc.codehero.store">
+          </a><a name="dialog--signin__close" href="javascript:;">关闭</a>
+        </div>
+        <h1 class="dialog--signin__title">登录</h1>
+        <p class="dialog--signin__note">使用您的 CodeHero 通用账户</p>
+                <div class="row"><div class="columns">
+          <label class="material textbox">
+            用户名
+            <input name="uname" type="text" data-autofocus="" autocomplete="username webauthn">
+          </label>
+        </div></div>
+        <div class="row"><div class="columns">
+          <label class="material textbox">
+            密码
+            <input name="password" type="password">
+          </label>
+        </div></div>
+        <div class="row"><div class="columns">
+          <label class="checkbox">
+            <input type="checkbox" name="rememberme" class="checkbox">记住我
+          </label>
+        </div></div>
+        <div class="row"><div class="columns">
+          <input type="hidden" name="tfa" value="">
+          <input type="hidden" name="authnChallenge" value="">
+          <input type="submit" value="登录" name="login_submit" class="expanded rounded primary button">
+        </div></div>
+        <div class="row"><div class="columns">
+          <div class="supplementary text-center">
+            <a href="/lostpass">忘记密码或者用户名？</a>
+          </div>
+        </div></div>
+      </form>
+    </div>
+  </div>
+</div>
+        <script>
+      window.UiContextNew = '{}';
+      window.UserContextNew = '{}';
+    </script>
+  
 
-    function startGame() {
-      if (running) return;
-
-      running = true;
-      startScreen.style.display = "none";
-      timer = setInterval(update, 180);
-      draw();
-    }
-
-    function update() {
-      const head = snake[0];
-      const nextHead = {
-        x: head.x + direction.x,
-        y: head.y + direction.y
-      };
-
-      const hitsWall =
-        nextHead.x < 0 || nextHead.x >= cellCount ||
-        nextHead.y < 0 || nextHead.y >= cellCount;
-
-      const hitsSnake = snake.some(
-        part => part.x === nextHead.x && part.y === nextHead.y
-      );
-
-      if (hitsWall || hitsSnake) {
-        running = false;
-        clearInterval(timer);
-        startScreen.innerHTML = `
-          <h1>游戏结束</h1>
-          <p>得分：${score}</p>
-          <p>点击屏幕再玩一次</p>
-        `;
-        startScreen.style.display = "grid";
-        return;
-      }
-
-      snake.unshift(nextHead);
-
-      if (nextHead.x === food.x && nextHead.y === food.y) {
-        score++;
-        scoreElement.textContent = score;
-        placeFood();
-      } else {
-        snake.pop();
-      }
-
-      draw();
-    }
-
-    function draw() {
-      ctx.fillStyle = "#1f2937";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // 画食物
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.arc(
-        food.x * cellSize + cellSize / 2,
-        food.y * cellSize + cellSize / 2,
-        cellSize / 2 - 2,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-
-      // 画蛇
-      snake.forEach((part, index) => {
-        ctx.fillStyle = index === 0 ? "#86efac" : "#22c55e";
-        ctx.fillRect(
-          part.x * cellSize + 1,
-          part.y * cellSize + 1,
-          cellSize - 2,
-          cellSize - 2
-        );
-      });
-    }
-
-    document.addEventListener("keydown", event => {
-      const directions = {
-        ArrowUp: { x: 0, y: -1 },
-        ArrowDown: { x: 0, y: 1 },
-        ArrowLeft: { x: -1, y: 0 },
-        ArrowRight: { x: 1, y: 0 }
-      };
-
-      const nextDirection = directions[event.key];
-      if (!nextDirection) return;
-
-      event.preventDefault();
-
-      // 游戏还没开始时，按方向键也可以开始
-      if (!running) startGame();
-
-      // 不允许蛇直接掉头
-      if (
-        nextDirection.x !== -direction.x ||
-        nextDirection.y !== -direction.y
-      ) {
-        direction = nextDirection;
-      }
-    });
-
-    startScreen.addEventListener("click", startGame);
-    restartButton.addEventListener("click", reset);
-
-    reset();
-  </script>
-</body>
-</html>
+<div style="position: fixed; bottom: 0px; width: 100%; z-index: 9999;"><div></div></div><pre class="contest-timer" style="display:none"></pre><div class="omnibar" data-hotkey="esc:click" style="opacity:0;display:none;">
+      <div class="omnibar-main">
+        <div>
+          <input placeholder="Search">
+          <span class="icon icon-search"></span>
+        </div>
+        <div id="omnibar-content"></div>
+      </div>
+    </div><button class="omnibar-toggle" data-global-hotkey="ctrl+k:click">
+      <span class="icon icon-search"></span>
+    </button></body></html>
