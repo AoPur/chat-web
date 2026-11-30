@@ -2,19 +2,178 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AoPur的网页</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贪吃蛇</title>
   <style>
     body {
-      margin: 0;
-      min-height: 100vh;
       display: grid;
       place-items: center;
-      font-family: sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      background: #111827;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+    }
+    .game {
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      background: #1f2937;
+      border: 3px solid #22c55e;
+      box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+    }
+    .info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+      font-size: 18px;
+    }
+    button {
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: bold;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <h1>这里是AoPur的网页</h1>
+  <main class="game">
+    <div class="info">
+      <span>得分：<strong id="score">0</strong></span>
+      <button id="restart">重新开始</button>
+    </div>
+    <canvas id="board" width="400" height="400"></canvas>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const scoreElement = document.getElementById("score");
+    const restartButton = document.getElementById("restart");
+
+    const size = 20;
+    const cells = canvas.width / size;
+    let snake, direction, food, score, timer, running;
+
+    function randomPosition() {
+      return {
+        x: Math.floor(Math.random() * cells),
+        y: Math.floor(Math.random() * cells)
+      };
+    }
+
+    function createFood() {
+      do {
+        food = randomPosition();
+      } while (snake.some(part => part.x === food.x && part.y === food.y));
+    }
+
+    function reset() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      direction = { x: 1, y: 0 };
+      score = 0;
+      running = true;
+      scoreElement.textContent = score;
+      createFood();
+      clearInterval(timer);
+      timer = setInterval(update, 120);
+      draw();
+    }
+
+    function update() {
+      if (!running) return;
+
+      const head = snake[0];
+      const newHead = {
+        x: head.x + direction.x,
+        y: head.y + direction.y
+      };
+
+      // 撞墙或撞到自己
+      if (
+        newHead.x < 0 || newHead.x >= cells ||
+        newHead.y < 0 || newHead.y >= cells ||
+        snake.some(part => part.x === newHead.x && part.y === newHead.y)
+      ) {
+        running = false;
+        clearInterval(timer);
+        draw();
+        return;
+      }
+
+      snake.unshift(newHead);
+
+      if (newHead.x === food.x && newHead.y === food.y) {
+        score++;
+        scoreElement.textContent = score;
+        createFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function draw() {
+      ctx.fillStyle = "#1f2937";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 食物
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(
+        food.x * size + size / 2,
+        food.y * size + size / 2,
+        size / 2 - 2,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // 蛇
+      snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0 ? "#86efac" : "#22c55e";
+        ctx.fillRect(part.x * size + 1, part.y * size + 1, size - 2, size - 2);
+      });
+
+      if (!running) {
+        ctx.fillStyle = "rgb(0 0 0 / 70%)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 32px system-ui";
+        ctx.fillText("游戏结束", canvas.width / 2, canvas.height / 2);
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      const controls = {
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 }
+      };
+      const next = controls[event.key];
+      if (!next) return;
+
+      // 禁止直接掉头
+      if (next.x === -direction.x && next.y === -direction.y) return;
+
+      direction = next;
+      event.preventEvent();
+    });
+
+    restartButton.addEventListener("click", reset);
+    reset();
+  </script>
 </body>
 </html>
