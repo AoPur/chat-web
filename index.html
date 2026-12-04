@@ -1,200 +1,285 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pong</title>
+  <title>OJ 判题平台</title>
   <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f5f7fb;
+      --border: #dfe3ea;
+      --text: #1f2937;
+    }
+
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #101820;
-      color: #f2f5f7;
-      font-family: system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
     }
+
+    nav {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav strong {
+      color: var(--primary);
+      font-size: 20px;
+      margin-right: 30px;
+    }
+
+    nav a {
+      color: #4b5563;
+      text-decoration: none;
+      margin-right: 20px;
+    }
+
+    nav a:hover { color: var(--primary); }
 
     main {
-      width: min(900px, 94vw);
-      text-align: center;
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
     }
 
-    h1 { margin: 0 0 12px; }
-
-    .scoreboard {
+    .problem-header {
       display: flex;
-      justify-content: center;
-      gap: 48px;
-      margin-bottom: 12px;
-      font-size: 1.5rem;
-      font-variant-numeric: tabular-nums;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      background: #081018;
-      border: 2px solid #52616b;
+    .problem-header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      margin-right: 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #e8efff;
+      color: #31599b;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      cursor: none;
-      touch-action: none;
+      padding: 20px;
     }
 
-    p { color: #bac5cc; }
+    .statement {
+      line-height: 1.7;
+    }
+
+    .sample {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 6px;
+    }
+
+    .sample strong { display: block; margin-bottom: 6px; }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: Consolas, monospace;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    select,
+    button {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    select { padding: 0 10px; }
+
+    button {
+      padding: 0 18px;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    textarea {
+      width: 100%;
+      height: 430px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      min-height: 56px;
+      font-family: Consolas, monospace;
+    }
+
+    .accepted {
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    .error {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      textarea { height: 320px; }
+    }
   </style>
 </head>
 <body>
+  <nav>
+    <strong>OJ</strong>
+    <a href="#">题库</a>
+    <a href="#">提交记录</a>
+    <a href="#">排名</a>
+  </nav>
+
   <main>
-    <h1>Pong</h1>
-    <div class="scoreboard" aria-live="polite">
-      <span>You: <strong id="player-score">0</strong></span>
-      <span>Computer: <strong id="computer-score">0</strong></span>
+    <div class="problem-header">
+      <h1>P1001 - A + B Problem</h1>
+      <div>
+        <span class="tag">入门</span>
+        <span class="tag">简单</span>
+      </div>
     </div>
-    <canvas id="game" width="900" height="520" aria-label="Pong game"></canvas>
-    <p>Move your mouse over the game or use the ↑ and ↓ arrow keys.</p>
+
+    <div class="layout">
+      <section class="card statement">
+        <h2>题目描述</h2>
+        <p>给定两个整数 <code>a</code> 和 <code>b</code>，请计算它们的和并输出。</p>
+
+        <h2>输入格式</h2>
+        <p>一行，包含两个整数 <code>a</code> 和 <code>b</code>。</p>
+
+        <h2>输出格式</h2>
+        <p>输出一个整数，表示 <code>a + b</code> 的结果。</p>
+
+        <div class="sample">
+          <strong>输入</strong>
+          <pre>1 2</pre>
+        </div>
+        <div class="sample">
+          <strong>输出</strong>
+          <pre>3</pre>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <select id="language">
+            <option value="cpp">C++</option>
+            <option value="c">C</option>
+            <option value="java">Java</option>
+            <option value="python">Python 3</option>
+          </select>
+          <button id="submit" onclick="submitCode()">提交代码</button>
+        </div>
+
+        <textarea id="code" spellcheck="false">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a, b;
+    cin &gt;&gt; a &gt;&gt; b;
+    cout &lt;a + b&lt;endl;
+    return 0;
+}</textarea>
+
+        <div id="result" class="result">判题结果将显示在这里</div>
+      </section>
+    </div>
   </main>
 
   <script>
-    const canvas = document.querySelector("#game");
-    const ctx = canvas.getContext("2d");
-    const playerScoreEl = document.querySelector("#player-score");
-    const computerScoreEl = document.querySelector("#computer-score");
-
-    const paddle = { width: 13, height: 100, speed: 7 };
-    const player = { x: 28, y: (canvas.height - paddle.height) / 2, score: 0 };
-    const computer = {
-      x: canvas.width - 28 - paddle.width,
-      y: (canvas.height - paddle.height) / 2,
-      score: 0
+    const templates = {
+      cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n    return 0;\n}`,
+      c: `#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf("%d%d", &a, &b);\n    printf("%d\\n", a + b);\n    return 0;\n}`,
+      java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a + b);\n    }\n}`,
+      python: `a, b = map(int, input().split())\nprint(a + b)`
     };
-    const ball = { x: canvas.width / 2, y: canvas.height / 2, radius: 9, vx: 5, vy: 3 };
 
-    const keys = new Set();
-    let lastTime = 0;
-
-    function resetBall(direction) {
-      ball.x = canvas.width / 2;
-      ball.y = canvas.height / 2;
-      ball.vx = 5 * direction;
-      ball.vy = (Math.random() * 4 - 2) || 1;
-    }
-
-    function clampPaddle(p) {
-      p.y = Math.max(0, Math.min(canvas.height - paddle.height, p.y));
-    }
-
-    canvas.addEventListener("mousemove", (event) => {
-      const rect = canvas.getBoundingClientRect();
-      const scaleY = canvas.height / rect.height;
-      player.y = (event.clientY - rect.top) * scaleY - paddle.height / 2;
-      clampPaddle(player);
+    document.getElementById("language").addEventListener("change", (event) => {
+      document.getElementById("code").value = templates[event.target.value];
     });
 
-    window.addEventListener("keydown", (event) => {
-      if (["ArrowUp", "ArrowDown"].includes(event.key)) {
-        event.preventDefault();
-        keys.add(event.key);
-      }
-    });
+    function submitCode() {
+      const button = document.getElementById("submit");
+      const result = document.getElementById("result");
+      const code = document.getElementById("code").value.trim();
 
-    window.addEventListener("keyup", (event) => keys.delete(event.key));
-    window.addEventListener("blur", () => keys.clear());
-
-    function update(delta) {
-      const step = Math.min(delta / 16.67, 2);
-
-      if (keys.has("ArrowUp")) player.y -= paddle.speed * step;
-      if (keys.has("ArrowDown")) player.y += paddle.speed * step;
-      clampPaddle(player);
-
-      // The computer tracks the ball, but moves more slowly than it.
-      const computerCenter = computer.y + paddle.height / 2;
-      const target = ball.y;
-      const aiSpeed = 4.2 * step;
-      if (Math.abs(target - computerCenter) > 8) {
-        computer.y += Math.sign(target - computerCenter) *
-          Math.min(aiSpeed, Math.abs(target - computerCenter));
-      }
-      clampPaddle(computer);
-
-      ball.x += ball.vx * step;
-      ball.y += ball.vy * step;
-
-      // Top and bottom wall collisions.
-      if (ball.y - ball.radius <= 0) {
-        ball.y = ball.radius;
-        ball.vy = Math.abs(ball.vy);
-      } else if (ball.y + ball.radius >= canvas.height) {
-        ball.y = canvas.height - ball.radius;
-        ball.vy = -Math.abs(ball.vy);
+      if (!code) {
+        result.className = "result error";
+        result.textContent = "错误：代码不能为空";
+        return;
       }
 
-      // Paddle collisions, including a change in angle based on hit position.
-      for (const p of [player, computer]) {
-        const overlapsY =
-          ball.y + ball.radius >= p.y &&
-          ball.y - ball.radius <= p.y + paddle.height;
-        const overlapsX =
-          ball.x + ball.radius >= p.x &&
-          ball.x - ball.radius <= p.x + paddle.width;
+      button.disabled = true;
+      button.textContent = "判题中...";
+      result.className = "result";
+      result.textContent = "正在连接判题服务器...";
 
-        if (overlapsX && overlapsY) {
-          const hitOffset =
-            (ball.y - (p.y + paddle.height / 2)) / (paddle.height / 2);
-          const direction = p === player ? 1 : -1;
-
-          ball.x = direction > 0
-            ? p.x + paddle.width + ball.radius
-            : p.x - ball.radius;
-          ball.vx = direction * Math.min(Math.abs(ball.vx) + 0.25, 9);
-          ball.vy = hitOffset * 5;
-        }
-      }
-
-      // Award a point and serve toward the player who conceded.
-      if (ball.x + ball.radius < 0) {
-        computer.score++;
-        computerScoreEl.textContent = computer.score;
-        resetBall(-1);
-      } else if (ball.x - ball.radius > canvas.width) {
-        player.score++;
-        playerScoreEl.textContent = player.score;
-        resetBall(1);
-      }
+      // 前端演示：实际项目需调用后端 API
+      setTimeout(() => {
+        button.disabled = false;
+        button.textContent = "提交代码";
+        result.className = "result accepted";
+        result.textContent =
+          "Accepted\n通过：10 / 10\n用时：42 ms\n内存：512 KB";
+      }, 900);
     }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "#52616b";
-      ctx.setLineDash([10, 12]);
-      ctx.beginPath();
-      ctx.moveTo(canvas.width / 2, 0);
-      ctx.lineTo(canvas.width / 2, canvas.height);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#f2f5f7";
-      ctx.fillRect(player.x, player.y, paddle.width, paddle.height);
-      ctx.fillRect(computer.x, computer.y, paddle.width, paddle.height);
-
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function frame(timestamp) {
-      const delta = lastTime ? timestamp - lastTime : 16.67;
-      lastTime = timestamp;
-      update(delta);
-      draw();
-      requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
