@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini OJ - 完整版</title>
+    <style>
+        :root { --bg-color: #1e1e1e; --panel-bg: #252526; --text-color: #cccccc; --accent-color: #007acc; --border-color: #3e3e42; --danger-color: #f44336; --success-color: #4caf50; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; line-height: 1.6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding: 15px 0; margin-bottom: 20px; }
+        nav .logo { font-size: 22px; font-weight: bold; color: #fff; cursor: pointer; }
+        .nav-links a { color: var(--text-color); text-decoration: none; margin-right: 15px; font-size: 15px; cursor: pointer; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-color); }
+        .user-actions button { background: none; border: none; color: var(--accent-color); cursor: pointer; font-size: 14px; margin-left: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; border: 1px solid var(--border-color); text-align: left; font-size: 14px; }
+        th { background-color: var(--panel-bg); color: #fff; }
+        tr:hover { background-color: #2a2d2e; }
+        .clickable-row { cursor: pointer; }
+        .btn { padding: 8px 16px; background-color: var(--accent-color); color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        .btn:hover { background-color: #005f9e; }
+        .btn:disabled { background-color: #555; cursor: not-allowed; }
+        .status-ac { color: var(--success-color); font-weight: bold; }
+        .status-wa { color: var(--danger-color); font-weight: bold; }
+        .status-pending { color: #ffeb3b; }
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background-color: var(--panel-bg); padding: 20px; border-radius: 6px; border: 1px solid var(--border-color); }
+        .card h3 { margin-top: 0; color: #fff; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .problem-info { background-color: var(--panel-bg); padding: 20px; border-radius: 4px; margin-bottom: 20px; }
+        textarea { width: 100%; height: 300px; background-color: #2d2d2d; color: #fff; border: 1px solid var(--border-color); padding: 10px; font-family: monospace; box-sizing: border-box; border-radius: 4px; }
+        .comment-box { margin-top: 20px; }
+        .comment { border-bottom: 1px solid var(--border-color); padding: 15px 0; }
+        .comment-header { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 5px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background-color: var(--panel-bg); padding: 25px; border-radius: 6px; width: 300px; border: 1px solid var(--border-color); }
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; background-color: #3c3f41; border: 1px solid var(--border-color); color: #fff; border-radius: 4px; box-sizing: border-box; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <nav>
+        <div class="logo" onclick="router('home')">Mini OJ</div>
+        <div class="nav-links">
+            <a onclick="router('home')" id="nav-home">首页</a>
+            <a onclick="router('problems')" id="nav-problems">题库</a>
+            <a onclick="router('status')" id="nav-status">评测记录</a>
+            <a onclick="router('rank')" id="nav-rank">排名</a>
+        </div>
+        <div class="user-actions" id="nav-user-area"></div>
+    </nav>
+
+    <div id="view-home" class="view">
+        <div class="dashboard-grid">
+            <div class="card"><h3>📢 最新公告</h3><p>欢迎来到 Mini OJ 系统！系统现已支持 C++ 和 Python 评测。</p></div>
+            <div class="card"><h3>🏆 最近通过</h3><div id="home-recent-ac"></div></div>
+        </div>
+    </div>
+
+    <div id="view-problems" class="view hidden">
+        <table>
+            <thead><tr><th width="10%">ID</th><th width="60%">题目名称</th><th width="15%">难度</th><th width="15%">我的状态</th></tr></thead>
+            <tbody id="problem-table-body"></tbody>
+        </table>
+    </div>
+
+    <div id="view-problem-detail" class="view hidden">
+        <button class="btn" style="background-color:#555; margin-bottom:15px;" onclick="router('problems')">&larr; 返回题库</button>
+        <div class="problem-info">
+            <h2 id="detail-title" style="margin-top:0; color:#fff;">题目名称</h2>
+            <div style="font-weight:bold; margin-top:15px; color:#fff;">题目描述</div><div id="detail-desc"></div>
+            <div style="font-weight:bold; margin-top:15px; color:#fff;">输入格式</div><div id="detail-input"></div>
+            <div style="font-weight:bold; margin-top:15px; color:#fff;">输出格式</div><div id="detail-output"></div>
+            <div style="margin-top:15px;"><button class="btn" style="background-color:#555; font-size:12px; padding:4px 8px;" onclick="router('discuss', App.viewProblemId)">💬 去讨论区看看</button></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:10px; align-items: center;">
+            <select id="language-select" style="padding:8px; background:#3c3f41; color:#fff; border:1px solid #3e3e42;"><option value="cpp">C++ (GCC 11.2)</option><option value="python">Python 3.9</option></select>
+            <button class="btn" id="submit-btn" onclick="submitCode()">提交评测</button>
+        </div>
+        <textarea id="code-editor" spellcheck="false"></textarea>
+        <div id="result-panel" class="hidden" style="margin-top:15px; padding:15px; background:var(--panel-bg); border-left:4px solid var(--accent-color);">
+            <strong>评测结果: </strong> <span id="result-status"></span>
+        </div>
+    </div>
+
+    <div id="view-status" class="view hidden">
+        <h3>评测记录 (Status)</h3>
+        <table>
+            <thead><tr><th>运行 ID</th><th>提交时间</th><th>用户</th><th>题目</th><th>状态</th><th>耗时</th><th>内存</th><th>语言</th></tr></thead>
+            <tbody id="status-table-body"></tbody>
+        </table>
+    </div>
+
+    <div id="view-rank" class="view hidden">
+        <h3>全站排名 (Ranklist)</h3>
+        <table>
+            <thead><tr><th>排名</th><th>用户</th><th>通过数</th><th>提交数</th><th>总耗时</th></tr></thead>
+            <tbody id="rank-table-body"></tbody>
+        </table>
+    </div>
+
+    <div id="view-discuss" class="view hidden">
+        <button class="btn" style="background-color:#555; margin-bottom:15px;" onclick="router('problem-detail', App.viewProblemId)">&larr; 返回题目</button>
+        <h3 id="discuss-title">题目讨论</h3>
+        <div class="comment-box">
+            <div style="margin-bottom:20px;">
+                <textarea id="new-comment" style="height:80px;" placeholder="写下你的评论、思路或提问..."></textarea>
+                <button class="btn" style="margin-top:10px;" onclick="addComment()">发表评论</button>
+            </div>
+            <div id="comment-list"></div>
+        </div>
+    </div>
+</div>
+
+<div id="auth-modal" class="modal">
+    <div class="modal-content">
+        <h3 id="auth-title" style="margin-top:0; text-align:center; color:#fff;">用户登录</h3>
+        <div class="form-group"><input type="text" id="auth-username" placeholder="用户名"></div>
+        <div class="form-group"><input type="password" id="auth-password" placeholder="密码"></div>
+        <div class="form-group hidden" id="auth-confirm-group"><input type="password" id="auth-confirm" placeholder="确认密码"></div>
+        <button class="btn" style="width:100%;" onclick="handleAuthSubmit()">提交</button>
+        <div style="text-align:center; margin-top:15px; font-size:13px;">
+            <span id="auth-switch-text">还没有账号？</span> <a id="auth-switch-btn" style="color:var(--accent-color); cursor:pointer;" onclick="toggleAuthMode()">立即注册</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const App = { currentUser: null, isLoginMode: true, viewProblemId: null };
+
+    const DB = {
+        problems: [
+            { id: 1001, title: "A+B Problem", difficulty: "入门", desc: "给定两个整数 A 和 B，计算它们的和。", input: "一行，包含两个整数 A 和 B。", output: "一行，包含 A+B 的结果。" },
+            { id: 1002, title: "最大子段和", difficulty: "普及-", desc: "求序列的子段和的最大值。", input: "第一行 n，第二行 n 个整数。", output: "最大子段和。" }
+        ],
+        submissions: [
+            { id: 5001, time: "2026-12-05 10:23", user: "Alice", pid: 1001, status: "Accepted", time_cost: "3ms", mem: "1024KB", lang: "C++" },
+            { id: 5002, time: "2026-12-05 10:25", user: "Bob", pid: 1002, status: "Wrong Answer", time_cost: "5ms", mem: "1200KB", lang: "Python" }
+        ],
+        ranklist: [
+            { rank: 1, user: "Alice", ac: 15, submit: 20, time: "120ms" },
+            { rank: 2, user: "Charlie", ac: 12, submit: 18, time: "150ms" }
+        ],
+        comments: [
+            { id: 1, pid: 1001, user: "Alice", time: "2026-12-04 14:00", content: "注意数据范围，可能会溢出，建议用 long long。" }
+        ]
+    };
+
+    function router(viewName, param = null) {
+        document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+        const targetView = document.getElementById(`view-${viewName}`);
+        if (targetView) targetView.classList.remove('hidden');
+        const navLink = document.getElementById(`nav-${viewName}`);
+        if (navLink) navLink.classList.add('active');
+
+        if (viewName === 'problems') renderProblemList();
+        if (viewName === 'status') renderStatusList();
+        if (viewName === 'rank') renderRankList();
+        if (viewName === 'home') renderHome();
+        if (viewName === 'problem-detail' && param) renderProblemDetail(param);
+        if (viewName === 'discuss' && param) renderDiscuss(param);
+    }
+
+    function renderHome() {
+        const recentAc = document.getElementById('home-recent-ac');
+        const acList = DB.submissions.filter(s => s.status === 'Accepted').slice(-3).reverse();
+        recentAc.innerHTML = acList.map(s => `<div style="margin-bottom:8px; font-size:14px;"><span style="color:var(--accent-color)">${s.user}</span> 解决了 <a style="color:#fff; cursor:pointer;" onclick="router('problem-detail', ${s.pid})">#${s.pid}</a></div>`).join('') || '暂无数据';
+    }
+
+    function renderProblemList() {
+        const tbody = document.getElementById('problem-table-body');
+        tbody.innerHTML = DB.problems.map(p => `<tr class="clickable-row" onclick="router('problem-detail', ${p.id})"><td>${p.id}</td><td>${p.title}</td><td>${p.difficulty}</td><td>-</td></tr>`).join('');
+    }
+
+    function renderProblemDetail(pid) {
+        const p = DB.problems.find(x => x.id === pid);
+        if (!p) return;
+        App.viewProblemId = pid;
+        document.getElementById('detail-title').innerText = `${p.id}: ${p.title}`;
+        document.getElementById('detail-desc').innerText = p.desc;
+        document.getElementById('detail-input').innerText = p.input;
+        document.getElementById('detail-output').innerText = p.output;
+        document.getElementById('code-editor').value = p.id === 1001 ? '#include <iostream>\nusing namespace std;\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n    return 0;\n}' : '';
+        document.getElementById('result-panel').classList.add('hidden');
+    }
+
+    function renderStatusList() {
+        const tbody = document.getElementById('status-table-body');
+        tbody.innerHTML = DB.submissions.map(s => {
+            let statusClass = s.status === 'Accepted' ? 'status-ac' : (s.status === 'Pending' ? 'status-pending' : 'status-wa');
+            return `<tr><td>${s.id}</td><td>${s.time}</td><td>${s.user}</td><td><a style="color:var(--accent-color); cursor:pointer;" onclick="router('problem-detail', ${s.pid})">#${s.pid}</a></td><td class="${statusClass}">${s.status}</td><td>${s.time_cost}</td><td>${s.mem}</td><td>${s.lang}</td></tr>`;
+        }).join('');
+    }
+
+    function renderRankList() {
+        const tbody = document.getElementById('rank-table-body');
+        tbody.innerHTML = DB.ranklist.map(r => `<tr><td>${r.rank}</td><td style="color:${r.rank<=3?'gold':'#fff'}">${r.user}</td><td>${r.ac}</td><td>${r.submit}</td><td>${r.time}</td></tr>`).join('');
+    }
+
+    function renderDiscuss(pid) {
+        App.viewProblemId = pid;
+        const p = DB.problems.find(x => x.id === pid);
+        document.getElementById('discuss-title').innerText = `#${pid} ${p ? p.title : ''} - 讨论区`;
+        const list = document.getElementById('comment-list');
+        const comments = DB.comments.filter(c => c.pid === pid);
+        list.innerHTML = comments.length ? comments.map(c => `<div class="comment"><div class="comment-header"><span style="color:var(--accent-color)">${c.user}</span><span>${c.time}</span></div><div>${c.content}</div></div>`).join('') : '<p style="color:#888; text-align:center;">暂无评论，快来抢沙发吧！</p>';
+    }
+
+    function addComment() {
+        if (!App.currentUser) { alert("请先登录后再评论！"); openAuthModal(true); return; }
+        const content = document.getElementById('new-comment').value.trim();
+        if (!content) return;
+        DB.comments.push({ id: Date.now(), pid: App.viewProblemId, user: App.currentUser.username, time: new Date().toLocaleString(), content: content });
+        document.getElementById('new-comment').value = '';
+        renderDiscuss(App.viewProblemId);
+    }
+
+    // ==========================================
+    // 核心交互：提交代码 (模拟)
+    // ==========================================
+    function submitCode() {
+        if (!App.currentUser) { alert("请先登录后再提交代码！"); openAuthModal(true); return; }
+        
+        const btn = document.getElementById('submit-btn');
+        const resultPanel = document.getElementById('result-panel');
+        const resultStatus = document.getElementById('result-status');
+        const code = document.getElementById('code-editor').value;
+        const lang = document.getElementById('language-select').value;
+
+        if (!code.trim()) { alert("代码不能为空！"); return; }
+
+        btn.disabled = true;
+        btn.innerText = "评测中...";
+        resultPanel.classList.remove('hidden');
+        resultStatus.innerText = "Pending...";
+        resultStatus.className = "status-pending";
+
+        // 模拟网络请求和评测延迟
+        setTimeout(() => {
+            // 模拟评测结果：如果代码包含 "return 0" 则 AC，否则 WA
+            const isAC = code.includes("return 0") || lang === 'python';
+            const statusText = isAC ? "Accepted" : "Wrong Answer";
+            const statusClass = isAC ? "status-ac" : "status-wa";
+            
+            resultStatus.innerText = statusText;
+            resultStatus.className = statusClass;
+            
+            // 更新数据库和状态页
+            const newSub = {
+                id: 5000 + DB.submissions.length + 1,
+                time: new Date().toLocaleString(),
+                user: App.currentUser.username,
+                pid: App.viewProblemId,
+                status: statusText,
+                time_cost: Math.floor(Math.random() * 10) + "ms",
+                mem: Math.floor(Math.random() * 500 + 1000) + "KB",
+                lang: lang === 'cpp' ? 'C++' : 'Python'
+            };
+            DB.submissions.unshift(newSub); // 添加到最前面
+            
+            btn.disabled = false;
+            btn.innerText = "提交评测";
+        }, 1500);
+    }
+
+    // ==========================================
+    // 登录/注册逻辑
+    // ==========================================
+    function openAuthModal(isLogin = true) {
+        App.isLoginMode = isLogin;
+        document.getElementById('auth-modal').style.display = 'flex';
+        document.getElementById('auth-title').innerText = isLogin ? "用户登录" : "用户注册";
+        document.getElementById('auth-confirm-group').classList.toggle('hidden', isLogin);
+        document.getElementById('auth-switch-text').innerText = isLogin ? "还没有账号？" : "已有账号？";
+        document.getElementById('auth-switch-btn').innerText = isLogin ?
