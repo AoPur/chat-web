@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>轻量级 OJ 系统</title>
+    <title>OJ 系统 - 带用户认证</title>
     <style>
         /* 全局暗色主题样式 */
         :root {
@@ -12,6 +12,7 @@
             --text-color: #cccccc;
             --accent-color: #007acc;
             --border-color: #3e3e42;
+            --danger-color: #f44336;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -32,24 +33,75 @@
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
-        nav h1 { margin: 0; font-size: 24px; color: #fff; }
+        nav h1 { margin: 0; font-size: 24px; color: #fff; cursor: pointer; }
+        .user-actions button {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .user-actions button:hover { text-decoration: underline; }
         
-        /* 题目列表 */
+        /* 表单与模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background-color: var(--panel-bg);
+            padding: 25px;
+            border-radius: 6px;
+            width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .modal-content h3 { margin-top: 0; color: #fff; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            background-color: #3c3f41;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn-block {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-block:hover { background-color: #005f9e; }
+        .switch-form { text-align: center; margin-top: 15px; font-size: 13px; }
+        .switch-form a { color: var(--accent-color); cursor: pointer; text-decoration: none; }
+        
+        /* 题目列表与详情 (保留原有样式) */
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 12px; border: 1px solid var(--border-color); text-align: left; }
         th { background-color: var(--panel-bg); }
         tr:hover { background-color: #2a2d2e; cursor: pointer; }
         .status-ac { color: #4caf50; font-weight: bold; }
-        .status-wa { color: #f44336; font-weight: bold; }
+        .status-wa { color: var(--danger-color); font-weight: bold; }
         
-        /* 题目详情与编辑器 */
         .problem-detail { display: none; }
         .problem-info { background-color: var(--panel-bg); padding: 20px; border-radius: 4px; margin-bottom: 20px; }
         .problem-info h2 { margin-top: 0; color: #fff; }
         .section-title { font-weight: bold; margin-top: 15px; color: #fff; }
         
         .editor-container { display: flex; flex-direction: column; gap: 10px; }
-        select, button, textarea {
+        select, textarea {
             padding: 10px;
             background-color: #3c3f41;
             color: #fff;
@@ -57,24 +109,17 @@
             border-radius: 4px;
             font-size: 14px;
         }
-        textarea {
-            width: 100%;
-            height: 300px;
-            font-family: 'Consolas', 'Monaco', monospace;
-            resize: vertical;
-            box-sizing: border-box;
-        }
-        button {
+        textarea { width: 100%; height: 300px; font-family: monospace; resize: vertical; box-sizing: border-box; }
+        #submit-btn {
             background-color: var(--accent-color);
             cursor: pointer;
             border: none;
             font-weight: bold;
             width: 120px;
+            padding: 10px;
+            border-radius: 4px;
+            color: #fff;
         }
-        button:hover { background-color: #005f9e; }
-        button:disabled { background-color: #555; cursor: not-allowed; }
-        
-        /* 结果展示 */
         #result-panel {
             margin-top: 20px;
             padding: 15px;
@@ -89,9 +134,9 @@
 
 <div class="container">
     <nav>
-        <h1>Mini OJ</h1>
-        <div>
-            <span>用户: Guest</span>
+        <h1 onclick="showListView()">Mini OJ</h1>
+        <div class="user-actions" id="nav-user-area">
+            <!-- 用户状态由 JS 动态渲染 -->
         </div>
     </nav>
 
@@ -106,24 +151,22 @@
                     <th width="15%">我的状态</th>
                 </tr>
             </thead>
-            <tbody id="problem-table-body">
-                <!-- 数据由 JS 动态渲染 -->
-            </tbody>
+            <tbody id="problem-table-body"></tbody>
         </table>
     </div>
 
     <!-- 视图 2：题目详情与代码提交 -->
     <div id="view-problem-detail" class="problem-detail">
-        <button onclick="showListView()" style="width: auto; margin-bottom: 15px; background-color: #555;">&larr; 返回题目列表</button>
+        <button onclick="showListView()" style="width: auto; margin-bottom: 15px; background-color: #555; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">&larr; 返回题目列表</button>
         
         <div class="problem-info">
             <h2 id="detail-title">题目名称</h2>
             <div class="section-title">题目描述</div>
-            <div id="detail-desc">这里是题目的详细描述...</div>
+            <div id="detail-desc"></div>
             <div class="section-title">输入格式</div>
-            <div id="detail-input">输入描述</div>
+            <div id="detail-input"></div>
             <div class="section-title">输出格式</div>
-            <div id="detail-output">输出描述</div>
+            <div id="detail-output"></div>
         </div>
 
         <div class="editor-container">
@@ -132,40 +175,172 @@
                 <select id="language-select">
                     <option value="cpp">C++ (GCC 11.2)</option>
                     <option value="python">Python 3.9</option>
-                    <option value="java">Java 11</option>
                 </select>
             </div>
-            <textarea id="code-editor" spellcheck="false" placeholder="在此编写代码..."></textarea>
+            <textarea id="code-editor" spellcheck="false"></textarea>
             <button id="submit-btn" onclick="submitCode()">提交评测</button>
         </div>
 
-        <!-- 判题结果展示区 -->
         <div id="result-panel">
-            <strong>评测结果: </strong> <span id="result-status">Pending</span>
+            <strong>评测结果: </strong> <span id="result-status"></span>
             <div id="result-msg" style="margin-top: 5px; font-size: 14px; color: #aaa;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框：登录 -->
+<div id="login-modal" class="modal">
+    <div class="modal-content">
+        <h3>用户登录</h3>
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="login-username" placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="login-password" placeholder="请输入密码">
+        </div>
+        <button class="btn-block" onclick="handleLogin()">登录</button>
+        <div class="switch-form">
+            还没有账号？ <a onclick="toggleAuthModal('register')">立即注册</a>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框：注册 -->
+<div id="register-modal" class="modal">
+    <div class="modal-content">
+        <h3>用户注册</h3>
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="reg-username" placeholder="设置用户名">
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="reg-password" placeholder="设置密码">
+        </div>
+        <div class="form-group">
+            <label>确认密码</label>
+            <input type="password" id="reg-confirm" placeholder="再次输入密码">
+        </div>
+        <button class="btn-block" onclick="handleRegister()">注册</button>
+        <div class="switch-form">
+            已有账号？ <a onclick="toggleAuthModal('login')">去登录</a>
         </div>
     </div>
 </div>
 
 <script>
     // ==========================================
-    // 模拟后端数据 (实际开发中通过 fetch API 获取)
+    // 1. 用户状态与认证组件 (Auth Component)
+    // ==========================================
+    const Auth = {
+        currentUser: null,
+        
+        init() {
+            // 模拟从 LocalStorage 恢复登录状态
+            const savedUser = localStorage.getItem('oj_current_user');
+            if (savedUser) {
+                this.currentUser = JSON.parse(savedUser);
+            }
+            this.renderNav();
+        },
+
+        login(username) {
+            this.currentUser = { username: username };
+            localStorage.setItem('oj_current_user', JSON.stringify(this.currentUser));
+            this.renderNav();
+            this.closeModals();
+        },
+
+        logout() {
+            this.currentUser = null;
+            localStorage.removeItem('oj_current_user');
+            this.renderNav();
+            showListView(); // 退出后回到首页
+        },
+
+        renderNav() {
+            const navArea = document.getElementById('nav-user-area');
+            if (this.currentUser) {
+                navArea.innerHTML = `
+                    <span style="color:#fff; margin-right:10px;">👤 ${this.currentUser.username}</span>
+                    <button onclick="Auth.logout()">退出</button>
+                `;
+            } else {
+                navArea.innerHTML = `
+                    <button onclick="toggleAuthModal('login')">登录</button>
+                    <button onclick="toggleAuthModal('register')">注册</button>
+                `;
+            }
+        },
+
+        closeModals() {
+            document.getElementById('login-modal').style.display = 'none';
+            document.getElementById('register-modal').style.display = 'none';
+        }
+    };
+
+    // 切换登录/注册模态框
+    function toggleAuthModal(type) {
+        Auth.closeModals();
+        if (type === 'login') {
+            document.getElementById('login-modal').style.display = 'flex';
+        } else {
+            document.getElementById('register-modal').style.display = 'flex';
+        }
+    }
+
+    // 处理登录逻辑 (模拟)
+    function handleLogin() {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        
+        if (!username || !password) {
+            alert("用户名和密码不能为空");
+            return;
+        }
+        
+        // 实际开发中这里应调用后端 API: fetch('/api/login', ...)
+        // 这里为了演示直接登录成功
+        Auth.login(username);
+    }
+
+    // 处理注册逻辑 (模拟)
+    function handleRegister() {
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        const confirm = document.getElementById('reg-confirm').value.trim();
+        
+        if (!username || !password) {
+            alert("请填写完整信息");
+            return;
+        }
+        if (password !== confirm) {
+            alert("两次输入的密码不一致");
+            return;
+        }
+        
+        // 实际开发中这里应调用后端 API: fetch('/api/register', ...)
+        alert("注册成功！请登录");
+        toggleAuthModal('login');
+    }
+
+
+    // ==========================================
+    // 2. 题目与判题逻辑 (保留并增加登录校验)
     // ==========================================
     const MOCK_PROBLEMS = [
         { id: 1001, title: "A+B Problem", difficulty: "入门", status: "AC", desc: "给定两个整数 A 和 B，计算它们的和。", input: "一行，包含两个整数 A 和 B。", output: "一行，包含 A+B 的结果。" },
-        { id: 1002, title: "最大子段和", difficulty: "普及/提高-", status: "WA", desc: "给定 n 个整数（有负数）组成的序列 a[1],a[2],...,a[n]，求该序列的子段和的最大值。", input: "第一行包含 n，第二行包含 n 个整数。", output: "最大子段和。" },
-        { id: 1003, title: "快速幂", difficulty: "普及-", status: "-", desc: "求 a 的 b 次方 mod p 的值。", input: "一行三个整数 a, b, p。", output: "一个整数，表示结果。" }
+        { id: 1002, title: "最大子段和", difficulty: "普及/提高-", status: "WA", desc: "给定 n 个整数（有负数）组成的序列 a[1],a[2],...,a[n]，求该序列的子段和的最大值。", input: "第一行包含 n，第二行包含 n 个整数。", output: "最大子段和。" }
     ];
 
     let currentProblemId = null;
 
-    // ==========================================
-    // 视图切换与渲染逻辑
-    // ==========================================
     function init() {
+        Auth.init(); // 初始化用户组件
         renderProblemList();
         setupEditorTabSupport();
-        loadDraft();
     }
 
     function renderProblemList() {
@@ -196,6 +371,13 @@
     }
 
     function showDetailView(problemId) {
+        // 核心拦截：未登录不允许查看题目详情和写代码
+        if (!Auth.currentUser) {
+            alert("请先登录后再做题！");
+            toggleAuthModal('login');
+            return;
+        }
+
         const problem = MOCK_PROBLEMS.find(p => p.id === problemId);
         if (!problem) return;
 
@@ -205,21 +387,13 @@
         document.getElementById('detail-input').innerText = problem.input;
         document.getElementById('detail-output').innerText = problem.output;
 
-        // 切换视图
         document.getElementById('view-problem-list').style.display = 'none';
         document.getElementById('view-problem-detail').style.display = 'block';
-        
-        // 尝试加载该题目的本地草稿
         loadDraft();
     }
 
-    // ==========================================
-    // 编辑器增强：Tab 缩进与本地草稿保存
-    // ==========================================
     function setupEditorTabSupport() {
         const editor = document.getElementById('code-editor');
-        
-        // 1. 支持 Tab 键缩进，防止焦点跳出
         editor.addEventListener('keydown', function(e) {
             if (e.key === 'Tab') {
                 e.preventDefault();
@@ -230,11 +404,11 @@
             }
         });
 
-        // 2. 监听输入，自动保存草稿到 localStorage
         editor.addEventListener('input', function() {
-            if (currentProblemId) {
+            if (currentProblemId && Auth.currentUser) {
                 const lang = document.getElementById('language-select').value;
-                localStorage.setItem(`oj_draft_${currentProblemId}_${lang}`, this.value);
+                // 草稿按用户隔离保存
+                localStorage.setItem(`oj_draft_${Auth.currentUser.username}_${currentProblemId}_${lang}`, this.value);
             }
         });
     }
@@ -242,33 +416,31 @@
     function loadDraft() {
         const editor = document.getElementById('code-editor');
         const lang = document.getElementById('language-select').value;
-        const draft = localStorage.getItem(`oj_draft_${currentProblemId}_${lang}`);
+        const draft = localStorage.getItem(`oj_draft_${Auth.currentUser.username}_${currentProblemId}_${lang}`);
         
         if (draft !== null) {
             editor.value = draft;
         } else {
-            // 默认代码模板
             editor.value = lang === 'cpp' ? '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}' : '';
         }
     }
 
-    // 语言切换时重新加载对应草稿
     document.getElementById('language-select').addEventListener('change', loadDraft);
 
-    // ==========================================
-    // 提交与轮询逻辑 (核心交互)
-    // ==========================================
     async function submitCode() {
+        if (!Auth.currentUser) {
+            toggleAuthModal('login');
+            return;
+        }
+
         const btn = document.getElementById('submit-btn');
         const code = document.getElementById('code-editor').value;
-        const lang = document.getElementById('language-select').value;
         
         if (!code.trim()) {
             alert("代码不能为空！");
             return;
         }
 
-        // 1. 禁用按钮，防止重复提交
         btn.disabled = true;
         btn.textContent = "评测中...";
         
@@ -281,17 +453,13 @@
         resultStatus.style.color = "#ffeb3b";
         resultMsg.innerText = "代码已提交，等待判题机分配...";
 
-        // 2. 模拟发送提交请求 (实际开发中: const res = await api('/api/submit', {...}))
-        // 这里用 setTimeout 模拟网络延迟
         setTimeout(() => {
             resultStatus.innerText = "Judging (评测中)";
             resultMsg.innerText = "正在编译并运行测试用例...";
             
-            // 3. 模拟轮询获取结果 (实际开发中需设置定时器轮询查询接口)
-            // 这里直接模拟 2 秒后返回 AC 结果
             setTimeout(() => {
-                const mockVerdicts = ['Accepted', 'Wrong Answer', 'Time Limit Exceeded', 'Compilation Error'];
-                const randomVerdict = mockVerdicts[Math.floor(Math.random() * mockVerdicts.length)]; // 随机返回结果用于测试
+                const mockVerdicts = ['Accepted', 'Wrong Answer', 'Time Limit Exceeded'];
+                const randomVerdict = mockVerdicts[Math.floor(Math.random() * mockVerdicts.length)];
                 
                 resultStatus.innerText = randomVerdict;
                 if (randomVerdict === 'Accepted') {
@@ -302,15 +470,12 @@
                     resultMsg.innerText = "未通过，请检查代码逻辑或边界条件。";
                 }
                 
-                // 恢复按钮
                 btn.disabled = false;
                 btn.textContent = "提交评测";
-            }, 2000);
-            
+            }, 1500);
         }, 1000);
     }
 
-    // 页面加载完成后初始化
     window.onload = init;
 </script>
 </body>
