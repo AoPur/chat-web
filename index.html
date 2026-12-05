@@ -1,285 +1,317 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OJ 判题平台</title>
-  <style>
-    :root {
-      --primary: #2563eb;
-      --bg: #f5f7fb;
-      --border: #dfe3ea;
-      --text: #1f2937;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--text);
-      background: var(--bg);
-    }
-
-    nav {
-      height: 58px;
-      display: flex;
-      align-items: center;
-      padding: 0 24px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-    }
-
-    nav strong {
-      color: var(--primary);
-      font-size: 20px;
-      margin-right: 30px;
-    }
-
-    nav a {
-      color: #4b5563;
-      text-decoration: none;
-      margin-right: 20px;
-    }
-
-    nav a:hover { color: var(--primary); }
-
-    main {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-
-    .problem-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .problem-header h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    .tag {
-      display: inline-block;
-      padding: 4px 8px;
-      margin-right: 6px;
-      border-radius: 4px;
-      font-size: 12px;
-      background: #e8efff;
-      color: #31599b;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-    }
-
-    .statement {
-      line-height: 1.7;
-    }
-
-    .sample {
-      margin-top: 14px;
-      padding: 12px;
-      background: #f8fafc;
-      border-radius: 6px;
-    }
-
-    .sample strong { display: block; margin-bottom: 6px; }
-
-    pre {
-      margin: 0;
-      white-space: pre-wrap;
-      font-family: Consolas, monospace;
-    }
-
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    select,
-    button {
-      height: 36px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-    }
-
-    select { padding: 0 10px; }
-
-    button {
-      padding: 0 18px;
-      color: #fff;
-      background: var(--primary);
-      border: none;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      cursor: wait;
-      opacity: 0.7;
-    }
-
-    textarea {
-      width: 100%;
-      height: 430px;
-      resize: vertical;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 14px;
-      line-height: 1.5;
-      outline: none;
-    }
-
-    textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-
-    .result {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 6px;
-      background: #f8fafc;
-      min-height: 56px;
-      font-family: Consolas, monospace;
-    }
-
-    .accepted {
-      color: #166534;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-    }
-
-    .error {
-      color: #991b1b;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-    }
-
-    @media (max-width: 800px) {
-      .layout { grid-template-columns: 1fr; }
-      textarea { height: 320px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轻量级 OJ 系统</title>
+    <style>
+        /* 全局暗色主题样式 */
+        :root {
+            --bg-color: #1e1e1e;
+            --panel-bg: #252526;
+            --text-color: #cccccc;
+            --accent-color: #007acc;
+            --border-color: #3e3e42;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        /* 导航栏 */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        nav h1 { margin: 0; font-size: 24px; color: #fff; }
+        
+        /* 题目列表 */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid var(--border-color); text-align: left; }
+        th { background-color: var(--panel-bg); }
+        tr:hover { background-color: #2a2d2e; cursor: pointer; }
+        .status-ac { color: #4caf50; font-weight: bold; }
+        .status-wa { color: #f44336; font-weight: bold; }
+        
+        /* 题目详情与编辑器 */
+        .problem-detail { display: none; }
+        .problem-info { background-color: var(--panel-bg); padding: 20px; border-radius: 4px; margin-bottom: 20px; }
+        .problem-info h2 { margin-top: 0; color: #fff; }
+        .section-title { font-weight: bold; margin-top: 15px; color: #fff; }
+        
+        .editor-container { display: flex; flex-direction: column; gap: 10px; }
+        select, button, textarea {
+            padding: 10px;
+            background-color: #3c3f41;
+            color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: var(--accent-color);
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            width: 120px;
+        }
+        button:hover { background-color: #005f9e; }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        
+        /* 结果展示 */
+        #result-panel {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            background-color: var(--panel-bg);
+            border-left: 4px solid var(--accent-color);
+        }
+    </style>
 </head>
 <body>
-  <nav>
-    <strong>OJ</strong>
-    <a href="#">题库</a>
-    <a href="#">提交记录</a>
-    <a href="#">排名</a>
-  </nav>
 
-  <main>
-    <div class="problem-header">
-      <h1>P1001 - A + B Problem</h1>
-      <div>
-        <span class="tag">入门</span>
-        <span class="tag">简单</span>
-      </div>
+<div class="container">
+    <nav>
+        <h1>Mini OJ</h1>
+        <div>
+            <span>用户: Guest</span>
+        </div>
+    </nav>
+
+    <!-- 视图 1：题目列表 -->
+    <div id="view-problem-list">
+        <table>
+            <thead>
+                <tr>
+                    <th width="10%">ID</th>
+                    <th width="60%">题目名称</th>
+                    <th width="15%">难度</th>
+                    <th width="15%">我的状态</th>
+                </tr>
+            </thead>
+            <tbody id="problem-table-body">
+                <!-- 数据由 JS 动态渲染 -->
+            </tbody>
+        </table>
     </div>
 
-    <div class="layout">
-      <section class="card statement">
-        <h2>题目描述</h2>
-        <p>给定两个整数 <code>a</code> 和 <code>b</code>，请计算它们的和并输出。</p>
-
-        <h2>输入格式</h2>
-        <p>一行，包含两个整数 <code>a</code> 和 <code>b</code>。</p>
-
-        <h2>输出格式</h2>
-        <p>输出一个整数，表示 <code>a + b</code> 的结果。</p>
-
-        <div class="sample">
-          <strong>输入</strong>
-          <pre>1 2</pre>
-        </div>
-        <div class="sample">
-          <strong>输出</strong>
-          <pre>3</pre>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="toolbar">
-          <select id="language">
-            <option value="cpp">C++</option>
-            <option value="c">C</option>
-            <option value="java">Java</option>
-            <option value="python">Python 3</option>
-          </select>
-          <button id="submit" onclick="submitCode()">提交代码</button>
+    <!-- 视图 2：题目详情与代码提交 -->
+    <div id="view-problem-detail" class="problem-detail">
+        <button onclick="showListView()" style="width: auto; margin-bottom: 15px; background-color: #555;">&larr; 返回题目列表</button>
+        
+        <div class="problem-info">
+            <h2 id="detail-title">题目名称</h2>
+            <div class="section-title">题目描述</div>
+            <div id="detail-desc">这里是题目的详细描述...</div>
+            <div class="section-title">输入格式</div>
+            <div id="detail-input">输入描述</div>
+            <div class="section-title">输出格式</div>
+            <div id="detail-output">输出描述</div>
         </div>
 
-        <textarea id="code" spellcheck="false">#include &lt;iostream&gt;
-using namespace std;
+        <div class="editor-container">
+            <div>
+                <label for="language-select">选择语言: </label>
+                <select id="language-select">
+                    <option value="cpp">C++ (GCC 11.2)</option>
+                    <option value="python">Python 3.9</option>
+                    <option value="java">Java 11</option>
+                </select>
+            </div>
+            <textarea id="code-editor" spellcheck="false" placeholder="在此编写代码..."></textarea>
+            <button id="submit-btn" onclick="submitCode()">提交评测</button>
+        </div>
 
-int main() {
-    int a, b;
-    cin &gt;&gt; a &gt;&gt; b;
-    cout &lt;a + b&lt;endl;
-    return 0;
-}</textarea>
-
-        <div id="result" class="result">判题结果将显示在这里</div>
-      </section>
+        <!-- 判题结果展示区 -->
+        <div id="result-panel">
+            <strong>评测结果: </strong> <span id="result-status">Pending</span>
+            <div id="result-msg" style="margin-top: 5px; font-size: 14px; color: #aaa;"></div>
+        </div>
     </div>
-  </main>
+</div>
 
-  <script>
-    const templates = {
-      cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n    return 0;\n}`,
-      c: `#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf("%d%d", &a, &b);\n    printf("%d\\n", a + b);\n    return 0;\n}`,
-      java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a + b);\n    }\n}`,
-      python: `a, b = map(int, input().split())\nprint(a + b)`
-    };
+<script>
+    // ==========================================
+    // 模拟后端数据 (实际开发中通过 fetch API 获取)
+    // ==========================================
+    const MOCK_PROBLEMS = [
+        { id: 1001, title: "A+B Problem", difficulty: "入门", status: "AC", desc: "给定两个整数 A 和 B，计算它们的和。", input: "一行，包含两个整数 A 和 B。", output: "一行，包含 A+B 的结果。" },
+        { id: 1002, title: "最大子段和", difficulty: "普及/提高-", status: "WA", desc: "给定 n 个整数（有负数）组成的序列 a[1],a[2],...,a[n]，求该序列的子段和的最大值。", input: "第一行包含 n，第二行包含 n 个整数。", output: "最大子段和。" },
+        { id: 1003, title: "快速幂", difficulty: "普及-", status: "-", desc: "求 a 的 b 次方 mod p 的值。", input: "一行三个整数 a, b, p。", output: "一个整数，表示结果。" }
+    ];
 
-    document.getElementById("language").addEventListener("change", (event) => {
-      document.getElementById("code").value = templates[event.target.value];
-    });
+    let currentProblemId = null;
 
-    function submitCode() {
-      const button = document.getElementById("submit");
-      const result = document.getElementById("result");
-      const code = document.getElementById("code").value.trim();
-
-      if (!code) {
-        result.className = "result error";
-        result.textContent = "错误：代码不能为空";
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "判题中...";
-      result.className = "result";
-      result.textContent = "正在连接判题服务器...";
-
-      // 前端演示：实际项目需调用后端 API
-      setTimeout(() => {
-        button.disabled = false;
-        button.textContent = "提交代码";
-        result.className = "result accepted";
-        result.textContent =
-          "Accepted\n通过：10 / 10\n用时：42 ms\n内存：512 KB";
-      }, 900);
+    // ==========================================
+    // 视图切换与渲染逻辑
+    // ==========================================
+    function init() {
+        renderProblemList();
+        setupEditorTabSupport();
+        loadDraft();
     }
-  </script>
+
+    function renderProblemList() {
+        const tbody = document.getElementById('problem-table-body');
+        tbody.innerHTML = '';
+        MOCK_PROBLEMS.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.onclick = () => showDetailView(p.id);
+            
+            let statusClass = '';
+            if (p.status === 'AC') statusClass = 'status-ac';
+            if (p.status === 'WA') statusClass = 'status-wa';
+
+            tr.innerHTML = `
+                <td>${p.id}</td>
+                <td>${p.title}</td>
+                <td>${p.difficulty}</td>
+                <td class="${statusClass}">${p.status}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function showListView() {
+        document.getElementById('view-problem-list').style.display = 'block';
+        document.getElementById('view-problem-detail').style.display = 'none';
+        document.getElementById('result-panel').style.display = 'none';
+    }
+
+    function showDetailView(problemId) {
+        const problem = MOCK_PROBLEMS.find(p => p.id === problemId);
+        if (!problem) return;
+
+        currentProblemId = problemId;
+        document.getElementById('detail-title').innerText = `${problem.id}: ${problem.title}`;
+        document.getElementById('detail-desc').innerText = problem.desc;
+        document.getElementById('detail-input').innerText = problem.input;
+        document.getElementById('detail-output').innerText = problem.output;
+
+        // 切换视图
+        document.getElementById('view-problem-list').style.display = 'none';
+        document.getElementById('view-problem-detail').style.display = 'block';
+        
+        // 尝试加载该题目的本地草稿
+        loadDraft();
+    }
+
+    // ==========================================
+    // 编辑器增强：Tab 缩进与本地草稿保存
+    // ==========================================
+    function setupEditorTabSupport() {
+        const editor = document.getElementById('code-editor');
+        
+        // 1. 支持 Tab 键缩进，防止焦点跳出
+        editor.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+            }
+        });
+
+        // 2. 监听输入，自动保存草稿到 localStorage
+        editor.addEventListener('input', function() {
+            if (currentProblemId) {
+                const lang = document.getElementById('language-select').value;
+                localStorage.setItem(`oj_draft_${currentProblemId}_${lang}`, this.value);
+            }
+        });
+    }
+
+    function loadDraft() {
+        const editor = document.getElementById('code-editor');
+        const lang = document.getElementById('language-select').value;
+        const draft = localStorage.getItem(`oj_draft_${currentProblemId}_${lang}`);
+        
+        if (draft !== null) {
+            editor.value = draft;
+        } else {
+            // 默认代码模板
+            editor.value = lang === 'cpp' ? '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}' : '';
+        }
+    }
+
+    // 语言切换时重新加载对应草稿
+    document.getElementById('language-select').addEventListener('change', loadDraft);
+
+    // ==========================================
+    // 提交与轮询逻辑 (核心交互)
+    // ==========================================
+    async function submitCode() {
+        const btn = document.getElementById('submit-btn');
+        const code = document.getElementById('code-editor').value;
+        const lang = document.getElementById('language-select').value;
+        
+        if (!code.trim()) {
+            alert("代码不能为空！");
+            return;
+        }
+
+        // 1. 禁用按钮，防止重复提交
+        btn.disabled = true;
+        btn.textContent = "评测中...";
+        
+        const resultPanel = document.getElementById('result-panel');
+        const resultStatus = document.getElementById('result-status');
+        const resultMsg = document.getElementById('result-msg');
+        
+        resultPanel.style.display = 'block';
+        resultStatus.innerText = "Pending (排队中)";
+        resultStatus.style.color = "#ffeb3b";
+        resultMsg.innerText = "代码已提交，等待判题机分配...";
+
+        // 2. 模拟发送提交请求 (实际开发中: const res = await api('/api/submit', {...}))
+        // 这里用 setTimeout 模拟网络延迟
+        setTimeout(() => {
+            resultStatus.innerText = "Judging (评测中)";
+            resultMsg.innerText = "正在编译并运行测试用例...";
+            
+            // 3. 模拟轮询获取结果 (实际开发中需设置定时器轮询查询接口)
+            // 这里直接模拟 2 秒后返回 AC 结果
+            setTimeout(() => {
+                const mockVerdicts = ['Accepted', 'Wrong Answer', 'Time Limit Exceeded', 'Compilation Error'];
+                const randomVerdict = mockVerdicts[Math.floor(Math.random() * mockVerdicts.length)]; // 随机返回结果用于测试
+                
+                resultStatus.innerText = randomVerdict;
+                if (randomVerdict === 'Accepted') {
+                    resultStatus.style.color = "#4caf50";
+                    resultMsg.innerText = "恭喜！全部测试点通过。";
+                } else {
+                    resultStatus.style.color = "#f44336";
+                    resultMsg.innerText = "未通过，请检查代码逻辑或边界条件。";
+                }
+                
+                // 恢复按钮
+                btn.disabled = false;
+                btn.textContent = "提交评测";
+            }, 2000);
+            
+        }, 1000);
+    }
+
+    // 页面加载完成后初始化
+    window.onload = init;
+</script>
 </body>
 </html>
