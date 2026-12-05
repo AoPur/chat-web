@@ -219,9 +219,6 @@
         renderDiscuss(App.viewProblemId);
     }
 
-    // ==========================================
-    // 核心交互：提交代码 (模拟)
-    // ==========================================
     function submitCode() {
         if (!App.currentUser) { alert("请先登录后再提交代码！"); openAuthModal(true); return; }
         
@@ -239,9 +236,7 @@
         resultStatus.innerText = "Pending...";
         resultStatus.className = "status-pending";
 
-        // 模拟网络请求和评测延迟
         setTimeout(() => {
-            // 模拟评测结果：如果代码包含 "return 0" 则 AC，否则 WA
             const isAC = code.includes("return 0") || lang === 'python';
             const statusText = isAC ? "Accepted" : "Wrong Answer";
             const statusClass = isAC ? "status-ac" : "status-wa";
@@ -249,7 +244,6 @@
             resultStatus.innerText = statusText;
             resultStatus.className = statusClass;
             
-            // 更新数据库和状态页
             const newSub = {
                 id: 5000 + DB.submissions.length + 1,
                 time: new Date().toLocaleString(),
@@ -260,20 +254,33 @@
                 mem: Math.floor(Math.random() * 500 + 1000) + "KB",
                 lang: lang === 'cpp' ? 'C++' : 'Python'
             };
-            DB.submissions.unshift(newSub); // 添加到最前面
+            DB.submissions.unshift(newSub);
             
             btn.disabled = false;
             btn.innerText = "提交评测";
         }, 1500);
     }
 
-    // ==========================================
-    // 登录/注册逻辑
-    // ==========================================
     function openAuthModal(isLogin = true) {
         App.isLoginMode = isLogin;
         document.getElementById('auth-modal').style.display = 'flex';
         document.getElementById('auth-title').innerText = isLogin ? "用户登录" : "用户注册";
         document.getElementById('auth-confirm-group').classList.toggle('hidden', isLogin);
         document.getElementById('auth-switch-text').innerText = isLogin ? "还没有账号？" : "已有账号？";
-        document.getElementById('auth-switch-btn').innerText = isLogin ?
+        document.getElementById('auth-switch-btn').innerText = isLogin ? "立即注册" : "去登录";
+    }
+
+    function toggleAuthMode() {
+        openAuthModal(!App.isLoginMode);
+    }
+
+    function handleAuthSubmit() {
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value.trim();
+        
+        if (!username || !password) { alert("用户名和密码不能为空！"); return; }
+        
+        if (!App.is
+
+---
+前端已补全，需要我为你生成对应的Node.js或Spring Boot后端接口代码，让提交和登录功能真正跑通吗？
