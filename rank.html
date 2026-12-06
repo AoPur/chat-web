@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini OJ - 排名</title>
+    <style>
+        body { font-family: sans-serif; background-color: #1e1e1e; color: #ccc; margin: 0; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        nav { display: flex; justify-content: space-between; border-bottom: 1px solid #3e3e42; padding-bottom: 15px; margin-bottom: 20px; }
+        .logo { font-size: 24px; font-weight: bold; color: #fff; }
+        a { color: #ccc; text-decoration: none; margin-right: 15px; }
+        a:hover { color: #007acc; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #3e3e42; text-align: left; }
+        th { background-color: #252526; color: #fff; }
+        .rank-1 { color: gold; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">Mini OJ</div>
+            <div>
+                <a href="index.html">首页</a>
+                <a href="problems.html">题库</a>
+                <a href="rank.html" style="color: #007acc;">排名</a>
+                <a href="discuss.html">讨论</a>
+            </div>
+        </nav>
+
+        <h2>全站排名</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>排名</th>
+                    <th>用户</th>
+                    <th>通过数</th>
+                    <th>提交数</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="rank-1">1</td>
+                    <td>Alice</td>
+                    <td>15</td>
+                    <td>20</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Charlie</td>
+                    <td>12</td>
+                    <td>18</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
