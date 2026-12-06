@@ -2,57 +2,44 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mini OJ - 题库</title>
     <style>
-        body { font-family: sans-serif; background-color: #1e1e1e; color: #ccc; margin: 0; }
+        body { font-family: sans-serif; background: #1e1e1e; color: #ccc; margin: 0; }
         .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
-        nav { display: flex; justify-content: space-between; border-bottom: 1px solid #3e3e42; padding-bottom: 15px; margin-bottom: 20px; }
+        nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-bottom: 1px solid #3e3e42; padding-bottom: 15px; margin-bottom: 20px; }
         .logo { font-size: 24px; font-weight: bold; color: #fff; }
-        a { color: #ccc; text-decoration: none; margin-right: 15px; }
+        nav div { display: flex; flex-wrap: wrap; gap: 15px; }
+        a { color: #ccc; text-decoration: none; }
         a:hover { color: #007acc; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 12px; border: 1px solid #3e3e42; text-align: left; }
-        th { background-color: #252526; color: #fff; }
-        .problem-link { color: #007acc; cursor: pointer; }
+        th { background: #252526; color: #fff; }
+        .problem-link { color: #52a8e8; }
+        @media (max-width: 600px) { .container { padding: 12px; } th, td { padding: 8px; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <nav>
+    <main class="container">
+        <nav aria-label="主导航">
             <div class="logo">Mini OJ</div>
             <div>
                 <a href="index.html">首页</a>
                 <a href="problems.html" style="color: #007acc;">题库</a>
                 <a href="rank.html">排名</a>
                 <a href="discuss.html">讨论</a>
+                <a href="auth.html" data-auth-link>登录 / 注册</a>
             </div>
         </nav>
-
         <h2>题目列表</h2>
         <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>题目名称</th>
-                    <th>难度</th>
-                    <th>通过率</th>
-                </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>题目名称</th><th>难度</th><th>通过率</th></tr></thead>
             <tbody>
-                <tr>
-                    <td>1001</td>
-                    <td><a href="discuss.html" class="problem-link">A+B Problem</a></td>
-                    <td>入门</td>
-                    <td>85%</td>
-                </tr>
-                <tr>
-                    <td>1002</td>
-                    <td><a href="discuss.html" class="problem-link">最大子段和</a></td>
-                    <td>普及-</td>
-                    <td>45%</td>
-                </tr>
+                <tr><td>1001</td><td><a href="problem.html?id=1001" class="problem-link">A+B Problem</a></td><td>入门</td><td>—</td></tr>
+                <tr><td>1002</td><td><a href="problem.html?id=1002" class="problem-link">最大子段和</a></td><td>普及-</td><td>—</td></tr>
             </tbody>
         </table>
-    </div>
+    </main>
+    <script src="auth.js"></script>
 </body>
 </html>

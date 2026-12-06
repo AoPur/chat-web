@@ -2,57 +2,41 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mini OJ - 排名</title>
     <style>
-        body { font-family: sans-serif; background-color: #1e1e1e; color: #ccc; margin: 0; }
+        body { font-family: sans-serif; background: #1e1e1e; color: #ccc; margin: 0; }
         .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
-        nav { display: flex; justify-content: space-between; border-bottom: 1px solid #3e3e42; padding-bottom: 15px; margin-bottom: 20px; }
+        nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-bottom: 1px solid #3e3e42; padding-bottom: 15px; margin-bottom: 20px; }
         .logo { font-size: 24px; font-weight: bold; color: #fff; }
-        a { color: #ccc; text-decoration: none; margin-right: 15px; }
+        nav div { display: flex; flex-wrap: wrap; gap: 15px; }
+        a { color: #ccc; text-decoration: none; }
         a:hover { color: #007acc; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 12px; border: 1px solid #3e3e42; text-align: left; }
-        th { background-color: #252526; color: #fff; }
-        .rank-1 { color: gold; font-weight: bold; }
+        th { background: #252526; color: #fff; }
+        .empty { color: #999; text-align: center; padding: 24px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <nav>
+    <main class="container">
+        <nav aria-label="主导航">
             <div class="logo">Mini OJ</div>
             <div>
                 <a href="index.html">首页</a>
                 <a href="problems.html">题库</a>
                 <a href="rank.html" style="color: #007acc;">排名</a>
                 <a href="discuss.html">讨论</a>
+                <a href="auth.html" data-auth-link>登录 / 注册</a>
             </div>
         </nav>
-
         <h2>全站排名</h2>
+        <p>排行榜根据本浏览器中已记录的用户与通过数展示；目前尚无真实评测服务。</p>
         <table>
-            <thead>
-                <tr>
-                    <th>排名</th>
-                    <th>用户</th>
-                    <th>通过数</th>
-                    <th>提交数</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td class="rank-1">1</td>
-                    <td>Alice</td>
-                    <td>15</td>
-                    <td>20</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>Charlie</td>
-                    <td>12</td>
-                    <td>18</td>
-                </tr>
-            </tbody>
+            <thead><tr><th>排名</th><th>用户</th><th>通过数</th><th>提交数</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty">暂无排名数据，注册后开始练习吧。</td></tr></tbody>
         </table>
-    </div>
+    </main>
+    <script src="auth.js"></script>
 </body>
 </html>

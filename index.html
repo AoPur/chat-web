@@ -2,46 +2,30 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>首页</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini OJ - 首页</title>
     <style>
-        body {
-            margin: 0;
-            font-family: "Microsoft YaHei", sans-serif;
-            background-color: #f5f5f5;
-        }
-        .navbar {
-            background-color: #333;
-            padding: 15px 30px;
-            display: flex;
-            gap: 25px;
-        }
-        .navbar a {
-            color: #fff;
-            text-decoration: none;
-            font-size: 18px;
-        }
-        .navbar a:hover {
-            color: #ffcc00;
-        }
-        .content {
-            padding: 40px;
-            text-align: center;
-        }
+        body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f5f5f5; }
+        .navbar { background: #333; padding: 15px 30px; display: flex; flex-wrap: wrap; gap: 25px; }
+        .navbar a { color: #fff; text-decoration: none; font-size: 18px; }
+        .navbar a:hover { color: #ffcc00; }
+        .navbar .account-link { margin-left: auto; }
+        .content { padding: 40px; text-align: center; }
     </style>
 </head>
 <body>
-
-    <div class="navbar">
+    <nav class="navbar" aria-label="主导航">
         <a href="index.html">首页</a>
         <a href="problems.html">题库</a>
         <a href="discuss.html">讨论</a>
         <a href="rank.html">排名</a>
-    </div>
-
-    <div class="content">
-        <h1>欢迎来到我们的网站</h1>
-        <p>请点击上方导航栏，跳转到你想去的页面。</p>
-    </div>
-
+        <a href="auth.html" class="account-link" data-auth-link>登录 / 注册</a>
+    </nav>
+    <main class="content">
+        <h1>欢迎来到 Mini OJ</h1>
+        <p>练习编程题、查看排名并与其他用户交流。</p>
+        <p><a href="problems.html">开始做题</a></p>
+    </main>
+    <script src="auth.js"></script>
 </body>
 </html>
