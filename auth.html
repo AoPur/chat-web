@@ -12,6 +12,7 @@
         .tabs { display: flex; gap: 10px; margin: 20px 0; }
         .tabs button, .submit { border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; color: #fff; background: #3c3f41; }
         .tabs button[aria-selected="true"], .submit { background: #007acc; }
+        .tabs button:disabled, .submit:disabled { opacity: .65; cursor: wait; }
         label { display: block; margin: 14px 0 6px; }
         input { width: 100%; padding: 11px; border: 1px solid #555; border-radius: 5px; background: #1e1e1e; color: #fff; }
         .submit { width: 100%; margin-top: 20px; }
@@ -23,7 +24,7 @@
 <body>
     <main class="card">
         <h1>Mini OJ 账号</h1>
-        <p>登录或创建账号，体验本地演示功能。</p>
+        <p>登录或创建账号。</p>
         <div class="tabs" role="tablist" aria-label="账号操作">
             <button id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">登录</button>
             <button id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel">注册</button>
@@ -36,17 +37,17 @@
             <button class="submit" type="submit">登录</button>
         </form>
         <form id="register-panel" hidden>
-            <label for="register-username">用户名（2–20 个字符）</label>
+            <label for="register-username">用户名（2–20 个中英文字符、数字、_ 或 -）</label>
             <input id="register-username" name="username" autocomplete="username" minlength="2" maxlength="20" required>
-            <label for="register-password">密码（至少 6 位）</label>
-            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+            <label for="register-password">密码（至少 10 字节，最多 72 字节）</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
             <label for="confirm-password">确认密码</label>
-            <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+            <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
             <button class="submit" type="submit">创建账号</button>
         </form>
         <p id="auth-message" class="message" role="status" aria-live="polite"></p>
         <a class="back" href="index.html">返回首页</a>
-        <p class="notice">注意：这是纯静态网页演示，账号只保存在当前浏览器中，不会同步到其他设备；客户端登录不能替代安全的后端认证，请勿使用真实或重复密码。正式上线前需要接入服务端认证与数据库。</p>
+        <p class="notice">密码由服务端使用 bcrypt 哈希后保存，登录状态使用 HttpOnly 会话 Cookie。请勿在未配置 HTTPS 的网络上公开部署。</p>
     </main>
     <script src="auth.js"></script>
 </body>
