@@ -1,47 +1,184 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <title>首页</title>
+    <title>3D 圣诞树</title>
     <style>
+        * { margin: 0; padding: 0; }
         body {
-            margin: 0;
-            font-family: "Microsoft YaHei", sans-serif;
-            background-color: #f5f5f5;
-        }
-        .navbar {
-            background-color: #333;
-            padding: 15px 30px;
+            background: #0a0a1a;
             display: flex;
-            gap: 25px;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
         }
-        .navbar a {
-            color: #fff;
-            text-decoration: none;
-            font-size: 18px;
-        }
-        .navbar a:hover {
-            color: #ffcc00;
-        }
-        .content {
-            padding: 40px;
-            text-align: center;
+        canvas { display: block; }
+        .text {
+            position: absolute;
+            bottom: 40px;
+            color: #ffd700;
+            font-size: 28px;
+            font-family: 'Georgia', serif;
+            text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6600;
+            letter-spacing: 3px;
         }
     </style>
 </head>
 <body>
+    <canvas id="canvas"></canvas>
+    <div class="text">Merry Christmas 🎄</div>
 
-    <div class="navbar">
-        <a href="index.html">首页</a>
-        <a href="problems.html">题库</a>
-        <a href="discuss.html">讨论</a>
-        <a href="rank.html">排名</a>
-    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
 
-    <div class="content">
-        <h1>欢迎来到我们的网站</h1>
-        <p>请点击上方导航栏，跳转到你想去的页面。</p>
-    </div>
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
 
+        const points = [];
+        const COLORS = [
+            [255, 50, 50],    // 红
+            [50, 255, 50],    // 绿
+            [255, 255, 50],   // 黄
+            [50, 150, 255],   // 蓝
+            [255, 100, 200],  // 粉
+            [255, 200, 50],   // 金
+        ];
+
+        // 生成圣诞树 3D 点
+        function generateTree() {
+            // 树体（5层圆锥）
+            for (let layer = 0; layer < 5; layer++) {
+                const layerY = -1.2 + layer * 0.55;
+                const layerRadius = 1.2 - layer * 0.2;
+                const count = 100 - layer * 12;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = layerRadius * (0.5 + 0.5 * Math.random());
+
+                    points.push({
+                        x: r * Math.cos(angle),
+                        y: layerY + Math.random() * 0.3,
+                        z: r * Math.sin(angle),
+                        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 2 + Math.random() * 3,
+                        size: 2 + Math.random() * 3
+                    });
+                }
+            }
+
+            // 树顶星星
+            for (let i = 0; i < 30; i++) {
+                points.push({
+                    x: (Math.random() - 0.5) * 0.3,
+                    y: 1.6 + Math.random() * 0.4,
+                    z: (Math.random() - 0.5) * 0.3,
+                    color: [255, 215, 0],
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 5,
+                    size: 3 + Math.random() * 3
+                });
+            }
+
+            // 树干
+            for (let i = 0; i < 40; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const r = 0.15 * Math.random();
+                points.push({
+                    x: r * Math.cos(angle),
+                    y: -1.5 + Math.random() * 0.4,
+                    z: r * Math.sin(angle),
+                    color: [139, 90, 43],
+                    phase: 0,
+                    speed: 0,
+                    size: 2
+                });
+            }
+        }
+
+        let rotY = 0;
+        let time = 0;
+
+        // 3D 旋转 + 透视投影
+        function project(point, rotY) {
+            // 绕 Y 轴旋转
+            const cosR = Math.cos(rotY);
+            const sinR = Math.sin(rotY);
+            const x = point.x * cosR - point.z * sinR;
+            const z = point.x * sinR + point.z * cosR;
+            const y = point.y;
+
+            // 透视投影
+            const fov = 300;
+            const distance = 4;
+            const scale = fov / (distance + z);
+
+            return {
+                sx: canvas.width / 2 + x * scale,
+                sy: canvas.height / 2 - y * scale,
+                scale: scale,
+                z: z
+            };
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            rotY += 0.008;
+            time += 0.03;
+
+            // 投影所有点并按深度排序（远的先画）
+            const projected = points.map(p => {
+                const proj = project(p, rotY);
+                const flicker = 0.4 + 0.6 * Math.sin(time * p.speed + p.phase);
+                return { ...proj, ...p, flicker };
+            });
+
+            projected.sort((a, b) => a.z - b.z);
+
+            // 绘制
+            for (const p of projected) {
+                const alpha = p.flicker;
+                const r = p.color[0];
+                const g = p.color[1];
+                const b = p.color[2];
+                const size = p.size * (p.scale / 100);
+
+                // 光晕
+                const gradient = ctx.createRadialGradient(
+                    p.sx, p.sy, 0,
+                    p.sx, p.sy, size * 3
+                );
+                gradient.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+                gradient.addColorStop(0.4, `rgba(${r},${g},${b},${alpha * 0.4})`);
+                gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+                ctx.beginPath();
+                ctx.arc(p.sx, p.sy, size * 3, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                // 亮芯
+                ctx.beginPath();
+                ctx.arc(p.sx, p.sy, size * 0.8, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        generateTree();
+        draw();
+
+        // 窗口大小自适应
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
 </body>
 </html>
